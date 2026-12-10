@@ -1,5 +1,5 @@
 {
- "ran_at": "2026-12-10T18:09:29+00:00",
+ "ran_at": "2026-12-10T18:25:21+00:00",
  "host": "Linux x86_64",
  "python": "3.13.18",
  "components": {
@@ -26,6 +26,7 @@
     "fps": 30.0,
     "frames": 30,
     "duration": 1.0,
+    "video_duration": 1.0,
     "audio": null,
     "audio_rate": null,
     "bytes": 847052,
@@ -34,7 +35,7 @@
    },
    "decodes": true,
    "decode_errors": "",
-   "seconds": 1.1
+   "seconds": 1.2
   },
   "remotion+ffmpeg": {
    "status": "PASS",
@@ -64,7 +65,7 @@
    "evidence": [
     "remotion-smoke.mp4"
    ],
-   "seconds": 4.3
+   "seconds": 4.5
   },
   "shotcraft": {
    "status": "PASS",
@@ -87,7 +88,7 @@
     "width": 1080,
     "height": 1920,
     "frames": 120,
-    "duration": 4.053333
+    "video_duration": 4.0
    },
    "gold_line_pixels": {
     "20": 4856,
@@ -103,7 +104,7 @@
     "shotcraft-line-carry.mp4",
     "shotcraft-frames.jpg"
    ],
-   "seconds": 10.6
+   "seconds": 11.2
   },
   "opuscar": {
    "status": "PASS",
@@ -115,7 +116,7 @@
     "width": 1080,
     "height": 1920,
     "frames": 30,
-    "duration": 1.0
+    "video_duration": 1.0
    },
    "seam_pixel_diff": {
     "28->29 (inside Opuscar)": 0.002,
@@ -132,7 +133,7 @@
     "opuscar-seam.mp4",
     "opuscar-seam-frames.jpg"
    ],
-   "seconds": 7.9
+   "seconds": 9.0
   },
   "earshot": {
    "status": "PASS",
@@ -156,7 +157,7 @@
     "ui-click.wav",
     "ui-click.measure.json"
    ],
-   "seconds": 3.5
+   "seconds": 3.9
   },
   "librosa": {
    "status": "PASS",
@@ -183,7 +184,7 @@
     "librosa-test-clip.wav",
     "librosa-test-clip.m4a"
    ],
-   "seconds": 1.4
+   "seconds": 1.7
   },
   "claude-agents": {
    "status": "PASS",

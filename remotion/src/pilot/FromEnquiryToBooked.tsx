@@ -320,7 +320,7 @@ export const FromEnquiryToBooked: React.FC<PilotProps> = ({ hook, withAudio }) =
 
   const uiOn = f >= F.cut1 && f < F.cut2;
   const uiFade = 1 - ramp(f, F.lineA - 4, 14, EASE.swift);   // UI clears to matte under the returning line
-  const demoLabel = env(f, F.cut1 + 4, F.cut2, 10, 6);
+  const demoLabel = env(f, F.cut1 + 4, F.dim + 10, 10, 10);   // stays on while any mock UI (incl. the owner banner) is visible
   const banner = env(f, F.ownerBanner, F.dim + 10, 12, 10);
   const dim = ramp(f, F.dim, 20, EASE.smooth);
 
@@ -476,6 +476,7 @@ export const FromEnquiryToBooked: React.FC<PilotProps> = ({ hook, withAudio }) =
               </div>
             </div>
           </div>
+          <DemoLabel text={DEMO} opacity={demoLabel} />
           <AbsoluteFill style={{ background: C.matte, opacity: 0.78 * dim }} />
           {f >= F.tag && (
             <div style={{ position: 'absolute', left: CONTENT.x, top: 600 }}>
