@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "lcstudio/BrandProfile/v1",
+  "title": "BrandProfile/v1",
+  "type": "object",
+  "additionalProperties": true,
+  "properties": {
+    "schema": {
+      "const": "BrandProfile/v1"
+    },
+    "brandId": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{1,62}$"
+    },
+    "workspaceId": {
+      "type": "string",
+      "pattern": "^ws-[a-z0-9-]{2,60}$"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "color": {
+      "type": "object",
+      "required": [
+        "matte",
+        "offWhite",
+        "gold"
+      ],
+      "properties": {
+        "matte": {
+          "type": "string",
+          "pattern": "^#[0-9A-Fa-f]{6}$"
+        },
+        "offWhite": {
+          "type": "string",
+          "pattern": "^#[0-9A-Fa-f]{6}$"
+        },
+        "gold": {
+          "type": "string",
+          "pattern": "^#[0-9A-Fa-f]{6}$"
+        }
+      }
+    },
+    "type": {
+      "type": "object",
+      "required": [
+        "family"
+      ]
+    },
+    "safeArea": {
+      "type": "object"
+    },
+    "motion": {
+      "type": "object"
+    }
+  },
+  "required": [
+    "schema",
+    "brandId",
+    "workspaceId",
+    "name",
+    "color",
+    "type"
+  ]
+}

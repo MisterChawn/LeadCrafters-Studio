@@ -1,0 +1,210 @@
+{
+ "ran_at": "2026-12-10T18:09:29+00:00",
+ "host": "Linux x86_64",
+ "python": "3.13.18",
+ "components": {
+  "ffmpeg": {
+   "status": "PASS",
+   "version": "ffmpeg version n8.1.4-18-g22b33bc196-20261210 Copyright (c) 2000-2026 the FFmpeg developers",
+   "binary": "/home/user/LeadCrafters-Studio/tools/ffmpeg/ffmpeg",
+   "features": {
+    "libx264": true,
+    "aac": true,
+    "blackdetect": true,
+    "freezedetect": true,
+    "ebur128": true,
+    "loudnorm": true,
+    "tile": true,
+    "drawtext": true
+   },
+   "probe": {
+    "codec": "h264",
+    "profile": "High",
+    "width": 1080,
+    "height": 1920,
+    "pix_fmt": "yuv420p",
+    "fps": 30.0,
+    "frames": 30,
+    "duration": 1.0,
+    "audio": null,
+    "audio_rate": null,
+    "bytes": 847052,
+    "color_space": null,
+    "color_range": null
+   },
+   "decodes": true,
+   "decode_errors": "",
+   "seconds": 1.1
+  },
+  "remotion+ffmpeg": {
+   "status": "PASS",
+   "remotion": "4.0.484",
+   "expected": {
+    "width": 1080,
+    "height": 1920,
+    "frames": 45,
+    "video_duration": 1.5,
+    "codec": "h264",
+    "pix_fmt": "yuv420p"
+   },
+   "probed": {
+    "width": 1080,
+    "height": 1920,
+    "frames": 45,
+    "video_duration": 1.5,
+    "codec": "h264",
+    "pix_fmt": "yuv420p"
+   },
+   "decodes": true,
+   "decode_errors": "",
+   "frames_change_over_time": true,
+   "container_duration": 1.557333,
+   "audio_stream": "aac",
+   "note": "Remotion muxes a silent AAC track that pads the container past the picture; pilot renders are picture-only (--muted) and audio is muxed by FFmpeg",
+   "evidence": [
+    "remotion-smoke.mp4"
+   ],
+   "seconds": 4.3
+  },
+  "shotcraft": {
+   "status": "PASS",
+   "repo": "https://github.com/Vincentwei1021/video-shotcraft.git",
+   "commit": "24243efc76d8b73f5d21345f3bd077eb68ad7777",
+   "licence": "Apache-2.0",
+   "skill_loaded": "SKILL.md (video-shotcraft)",
+   "shot_reference": {
+    "card": "references/shots/transition/line-carry-transition.md",
+    "card_sha256_16": "9713a493ec37da5b",
+    "cards_in_library": 125,
+    "rules_applied": [
+     "tip pinned while camera pans (drawn = LEAD + cam)",
+     "frame closes before content appears",
+     "used at most once per film",
+     "peak speed <= 100 px/frame"
+    ]
+   },
+   "probe": {
+    "width": 1080,
+    "height": 1920,
+    "frames": 120,
+    "duration": 4.053333
+   },
+   "gold_line_pixels": {
+    "20": 4856,
+    "40": 10304,
+    "55": 10888,
+    "70": 11144,
+    "90": 21056,
+    "110": 21056
+   },
+   "camera_moves_between_f40_f55_mean_abs": 2.32,
+   "content_bright_pixels_f110": 5888,
+   "evidence": [
+    "shotcraft-line-carry.mp4",
+    "shotcraft-frames.jpg"
+   ],
+   "seconds": 10.6
+  },
+  "opuscar": {
+   "status": "PASS",
+   "repo": "https://github.com/lemomo-ai/lemo-opuscar.git",
+   "commit": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
+   "licence": "Code MIT; docs CC BY-NC 4.0 + additional permission for commercial/client films (films you make are yours). Commercial use inside a product/service needs a licence from Lemo \u2014 disabled in CRM mode.",
+   "workflow": "page with window.DUR/render(t)/READY -> core/render/video.mjs",
+   "study_probe": {
+    "width": 1080,
+    "height": 1920,
+    "frames": 30,
+    "duration": 1.0
+   },
+   "seam_pixel_diff": {
+    "28->29 (inside Opuscar)": 0.002,
+    "29->30 (SEAM: Opuscar -> Remotion)": 0.188,
+    "30->31 (inside Remotion)": 0.001
+   },
+   "seam_p99_9_abs": 7.0,
+   "tolerance": {
+    "mean_abs_max": 1.5,
+    "p99_9_abs_max": 24
+   },
+   "evidence": [
+    "opuscar-study.mp4",
+    "opuscar-seam.mp4",
+    "opuscar-seam-frames.jpg"
+   ],
+   "seconds": 7.9
+  },
+  "earshot": {
+   "status": "PASS",
+   "repo": "https://github.com/Leonxlnx/earshot.git",
+   "commit": "7a7f7c5c70d4a763a1eca4b3666af7c77e313f97",
+   "licence": "MIT",
+   "made": [
+    "ui-click.wav: pro_click/soft (0.05 s, peak at 0.00 s, -21 LUFS, clean) [named]"
+   ],
+   "measured": {
+    "duration": 0.047,
+    "peak_dbfs": -1.4,
+    "true_peak_dbtp": -1.0,
+    "attack_ms": 1.0,
+    "decay_ms": 19.0,
+    "brightness_hz": 4689,
+    "clipped_samples": 0
+   },
+   "non_musical": "pro_click/soft is a transient UI click (no pitch/melody), 1 event",
+   "evidence": [
+    "ui-click.wav",
+    "ui-click.measure.json"
+   ],
+   "seconds": 3.5
+  },
+  "librosa": {
+   "status": "PASS",
+   "repo": "https://github.com/librosa/librosa.git",
+   "commit": "af8c839fb15317fa2712ea66e7a22da6a9267b32",
+   "licence": "ISC",
+   "librosa_version": "0.11.0",
+   "leading_silence_s": 0.75,
+   "expected_onset_s": 0.75202,
+   "active_intervals_s": [
+    [
+     0.7507,
+     0.7667
+    ]
+   ],
+   "onset_wav_s": 0.75202,
+   "error_wav_ms": 0.0,
+   "tolerance_wav_ms": 5.0,
+   "onset_aac_s": 0.75202,
+   "error_aac_ms": 0.0,
+   "tolerance_aac_ms": 66.7,
+   "method": "RMS energy (hop 64) within -30 dB of peak; sample onset at -30 dB",
+   "evidence": [
+    "librosa-test-clip.wav",
+    "librosa-test-clip.m4a"
+   ],
+   "seconds": 1.4
+  },
+  "claude-agents": {
+   "status": "PASS",
+   "claude_version": "2.1.341 (Claude Code)",
+   "supports_--agent_flag": true,
+   "settings_agent": "head-of-content",
+   "agents_defined": [
+    "animation-engineer",
+    "audience-scout",
+    "audio-reviewer",
+    "commissioning-editor",
+    "confidentiality-reviewer",
+    "evidence-editor",
+    "head-of-content",
+    "hook-writer",
+    "independent-reviewer",
+    "motion-director",
+    "performance-analyst"
+   ],
+   "seconds": 0.1
+  }
+ },
+ "overall": "PASS"
+}

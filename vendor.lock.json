@@ -1,0 +1,15 @@
+{
+  "_note": "Pinned third-party sources. scripts/setup.sh clones exactly these commits into vendor/ and verifies the FFmpeg archive hash. Never run a repo's own remote installer blindly.",
+  "repos": {
+    "lemo-opuscar": {"url": "https://github.com/lemomo-ai/lemo-opuscar.git", "commit": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
+      "licence": "Code MIT; docs CC BY-NC 4.0 + additional permission for commercial/client films (films you make are yours). Commercial use inside a product/service needs a licence from Lemo — disabled in CRM mode."},
+    "video-shotcraft": {"url": "https://github.com/Vincentwei1021/video-shotcraft.git", "commit": "24243efc76d8b73f5d21345f3bd077eb68ad7777", "licence": "Apache-2.0"},
+    "librosa": {"url": "https://github.com/librosa/librosa.git", "commit": "af8c839fb15317fa2712ea66e7a22da6a9267b32", "tag": "0.11.0", "licence": "ISC"},
+    "earshot": {"url": "https://github.com/Leonxlnx/earshot.git", "commit": "7a7f7c5c70d4a763a1eca4b3666af7c77e313f97", "tag": "v1.0.0", "licence": "MIT"}
+  },
+  "ffmpeg": {
+    "linux64": {"url": "https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/download/latest/ffmpeg-n8.1-latest-linux64-gpl-8.1.tar.xz",
+      "sha256": "86c3d8535fe5fefd88b2bb3713955d067898323ef5a8c48dab8e4707673522b9", "version": "n8.1.4", "licence": "GPL-3.0 (static build with libx264)"},
+    "_other_platforms": "macOS: brew install ffmpeg (or put ffmpeg/ffprobe in tools/ffmpeg). Windows: winget install Gyan.FFmpeg. `lcs doctor` checks the features it needs."
+  }
+}

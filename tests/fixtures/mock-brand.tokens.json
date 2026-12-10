@@ -1,0 +1,5 @@
+{
+  "schema": "BrandProfile/v1", "brandId": "acme-demo", "workspaceId": "ws-acme-demo", "name": "Acme Demo (mock second brand for leak tests)",
+  "color": {"matte": "#101820", "offWhite": "#FAFAFA", "gold": "#2F80ED"},
+  "type": {"family": "Inter"}, "safeArea": {}, "motion": {}
+}

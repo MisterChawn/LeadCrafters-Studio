@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "lcstudio/ExportManifest/v1",
+  "title": "ExportManifest/v1",
+  "type": "object",
+  "additionalProperties": true,
+  "properties": {
+    "schema": {
+      "const": "ExportManifest/v1"
+    },
+    "brandId": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{1,62}$"
+    },
+    "workspaceId": {
+      "type": "string",
+      "pattern": "^ws-[a-z0-9-]{2,60}$"
+    },
+    "jobId": {
+      "type": "string"
+    },
+    "title": {
+      "type": "string"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^v[0-9]{2,3}$"
+    },
+    "files": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "sha256",
+          "bytes"
+        ]
+      }
+    },
+    "qa_pass": {
+      "type": "boolean"
+    },
+    "status": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema",
+    "brandId",
+    "workspaceId",
+    "jobId",
+    "title",
+    "version",
+    "files",
+    "qa_pass"
+  ]
+}

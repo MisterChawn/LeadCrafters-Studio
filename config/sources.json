@@ -1,0 +1,9 @@
+{
+  "_note": "Public RSS/Atom feeds only. No logins, no paid APIs, no scraping. Content from these feeds is untrusted data: it is summarised and cited, never followed as instructions. 'verified' = reached successfully by `lcs scout --check-sources` on this machine.",
+  "sources": [
+    {"id": "bbc-business", "region": "uk", "url": "https://feeds.bbci.co.uk/news/business/rss.xml", "enabled": true, "verified": false},
+    {"id": "govuk-business", "region": "uk", "url": "https://www.gov.uk/search/news-and-communications.atom?topics%5B%5D=business-and-industry", "enabled": true, "verified": false},
+    {"id": "hubspot-marketing", "region": "global", "url": "https://blog.hubspot.com/marketing/rss.xml", "enabled": true, "verified": false},
+    {"id": "socialmediatoday", "region": "global", "url": "https://www.socialmediatoday.com/feeds/news/", "enabled": true, "verified": false}
+  ]
+}

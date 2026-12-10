@@ -33,7 +33,10 @@ from .paths import Paths
 
 LONDON = ZoneInfo("Europe/London")
 FINAL_NAMES = ("01 - Reel.mp4", "02 - Caption.txt", "03 - Cover.jpg")
-INTERNAL_MARKERS = re.compile(r"(?im)^\s*(internal|note to|qa[:\s]|todo|fixme|draft only|do not post|\[internal|<!--)|\b(job[- ]?id|jobId|workspace[- ]?id|prompt:|confidential)\b")
+INTERNAL_MARKERS = re.compile(
+    r"(?im)^\s*(internal|note to|qa[:\s]|todo|fixme|draft only|do not post|\[internal)"       # note lines
+    r"|<!--|\bprompt\s*:|\b(job[- ]?id|jobId|workspace[- ]?id|confidential)\b"                   # markup, prompts, ids
+    r"|\b(cpl|cpa|cost per lead|lookalike|audience exclusions?|bid caps?|lead routing)\b")          # ad-account internals
 SAFE_TITLE = re.compile(r'[<>:"/\\|?*\x00-\x1f]')
 
 

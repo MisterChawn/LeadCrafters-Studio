@@ -90,7 +90,8 @@ def run_qa(video: Path, out_dir: Path, *, expect_frames: int, fps: int = 30, hol
     c["spec"] = {"pass": v["codec"] == "h264" and (v["width"], v["height"]) == (W, H) and v["pix_fmt"] == "yuv420p" and abs(v["fps"] - fps) < 1e-6,
                  "detail": f"{v['codec']} {v['width']}x{v['height']} {v['pix_fmt']} {v['fps']} fps"}
     c["frame_count"] = {"pass": v["frames"] == expect_frames, "detail": f"{v['frames']} (expected {expect_frames})"}
-    c["duration"] = {"pass": abs(v["duration"] - expect_frames / fps) < 0.02, "detail": f"{v['duration']:.3f} s"}
+    c["duration"] = {"pass": abs(v["video_duration"] - expect_frames / fps) < 0.001 and abs(v["duration"] - expect_frames / fps) < 0.02,
+                     "detail": f"picture {v['video_duration']:.3f} s, container {v['duration']:.3f} s"}
     c["faststart"] = {"pass": media.mp4_faststart(video)}
     ok, err = media.decodes(video)
     c["decode"] = {"pass": ok, "detail": err or "full decode, no errors"}

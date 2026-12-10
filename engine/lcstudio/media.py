@@ -39,7 +39,7 @@ def video_summary(path: Path) -> dict:
     return {
         "codec": v["codec_name"], "profile": v.get("profile"), "width": v["width"], "height": v["height"],
         "pix_fmt": v["pix_fmt"], "fps": num / den, "frames": int(v.get("nb_read_frames") or v.get("nb_frames") or 0),
-        "duration": float(j["format"]["duration"]), "audio": (a["codec_name"] if a else None),
+        "duration": float(j["format"]["duration"]), "video_duration": float(v.get("duration") or j["format"]["duration"]), "audio": (a["codec_name"] if a else None),
         "audio_rate": (int(a["sample_rate"]) if a else None), "bytes": int(j["format"]["size"]),
         "color_space": v.get("color_space"), "color_range": v.get("color_range"),
     }

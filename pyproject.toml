@@ -25,6 +25,9 @@ build-backend = "setuptools.build_meta"
 [tool.setuptools.packages.find]
 where = ["engine"]
 
+[tool.setuptools.package-data]
+lcstudio = ["seeds.json", "migrations/*.sql", "contracts/*.json"]
+
 [tool.uv.sources]
 # Upstream projects installed from the pinned clones in vendor/ (see vendor.lock.json, docs/integrations.md)
 earshot = { path = "vendor/earshot" }

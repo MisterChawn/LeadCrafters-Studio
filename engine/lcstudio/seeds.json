@@ -1,0 +1,302 @@
+[
+ {
+  "seed": 1,
+  "title": "Who replies while you work?",
+  "pillar": "speed-to-lead",
+  "format": "reel",
+  "fit": 25,
+  "show": 15,
+  "needs_evidence": false,
+  "angle": "The enquiry-to-booking story, told as a concept demo"
+ },
+ {
+  "seed": 2,
+  "title": "The 5-minute rule for new enquiries",
+  "pillar": "speed-to-lead",
+  "format": "reel",
+  "fit": 24,
+  "show": 13,
+  "needs_evidence": true,
+  "angle": "Why fast replies win jobs; cite a public study or drop the number"
+ },
+ {
+  "seed": 3,
+  "title": "What happens after someone fills in your form",
+  "pillar": "speed-to-lead",
+  "format": "reel",
+  "fit": 23,
+  "show": 15,
+  "needs_evidence": false,
+  "angle": "Follow one enquiry through a simple system"
+ },
+ {
+  "seed": 4,
+  "title": "Missed call to booked job",
+  "pillar": "speed-to-lead",
+  "format": "reel",
+  "fit": 24,
+  "show": 14,
+  "needs_evidence": false,
+  "angle": "A missed call becomes a text, a slot, a booking"
+ },
+ {
+  "seed": 5,
+  "title": "Before and after: the enquiry inbox",
+  "pillar": "systems",
+  "format": "carousel",
+  "fit": 18,
+  "show": 12,
+  "needs_evidence": false,
+  "angle": "Messy inbox vs one tidy pipeline"
+ },
+ {
+  "seed": 6,
+  "title": "Three questions to ask every enquiry",
+  "pillar": "systems",
+  "format": "carousel",
+  "fit": 19,
+  "show": 10,
+  "needs_evidence": false,
+  "angle": "Qualify politely: job, place, timing"
+ },
+ {
+  "seed": 7,
+  "title": "Your diary is your best salesperson",
+  "pillar": "systems",
+  "format": "reel",
+  "fit": 18,
+  "show": 13,
+  "needs_evidence": false,
+  "angle": "Show free slots so customers can say yes"
+ },
+ {
+  "seed": 8,
+  "title": "Why 'I'll call you back' loses jobs",
+  "pillar": "speed-to-lead",
+  "format": "reel",
+  "fit": 23,
+  "show": 12,
+  "needs_evidence": false,
+  "angle": "The cost of waiting, without invented figures"
+ },
+ {
+  "seed": 9,
+  "title": "A booking confirmation that builds trust",
+  "pillar": "customer-experience",
+  "format": "static",
+  "fit": 17,
+  "show": 11,
+  "needs_evidence": false,
+  "angle": "What a good confirmation message includes"
+ },
+ {
+  "seed": 10,
+  "title": "Reminders that stop no-shows",
+  "pillar": "customer-experience",
+  "format": "carousel",
+  "fit": 19,
+  "show": 10,
+  "needs_evidence": true,
+  "angle": "Day-before reminder; cite evidence for any reduction figure"
+ },
+ {
+  "seed": 11,
+  "title": "Quote follow-up without being pushy",
+  "pillar": "customer-experience",
+  "format": "carousel",
+  "fit": 19,
+  "show": 9,
+  "needs_evidence": false,
+  "angle": "Friendly wording for chasing a quote"
+ },
+ {
+  "seed": 12,
+  "title": "What a good local ad should show",
+  "pillar": "creative",
+  "format": "reel",
+  "fit": 17,
+  "show": 14,
+  "needs_evidence": false,
+  "angle": "Real work, clear area, simple offer"
+ },
+ {
+  "seed": 13,
+  "title": "Your before-and-after photos, done right",
+  "pillar": "creative",
+  "format": "carousel",
+  "fit": 18,
+  "show": 12,
+  "needs_evidence": false,
+  "angle": "Same angle, same light, honest results"
+ },
+ {
+  "seed": 14,
+  "title": "The first three seconds of a trades reel",
+  "pillar": "creative",
+  "format": "reel",
+  "fit": 16,
+  "show": 14,
+  "needs_evidence": false,
+  "angle": "Open on the result, not the logo"
+ },
+ {
+  "seed": 15,
+  "title": "Reviews: ask at the right moment",
+  "pillar": "trust",
+  "format": "static",
+  "fit": 19,
+  "show": 9,
+  "needs_evidence": false,
+  "angle": "Ask when the job is finished and the customer is happy"
+ },
+ {
+  "seed": 16,
+  "title": "How to reply to a bad review",
+  "pillar": "trust",
+  "format": "carousel",
+  "fit": 18,
+  "show": 8,
+  "needs_evidence": false,
+  "angle": "Calm, short, offline follow-up"
+ },
+ {
+  "seed": 17,
+  "title": "What homeowners check before they book",
+  "pillar": "trust",
+  "format": "carousel",
+  "fit": 19,
+  "show": 10,
+  "needs_evidence": true,
+  "angle": "Needs a public survey source"
+ },
+ {
+  "seed": 18,
+  "title": "Rainy week? Fill the diary anyway",
+  "pillar": "seasonal",
+  "format": "reel",
+  "fit": 18,
+  "show": 12,
+  "needs_evidence": false,
+  "angle": "Rebooking and indoor-friendly services"
+ },
+ {
+  "seed": 19,
+  "title": "Winter is quote season",
+  "pillar": "seasonal",
+  "format": "static",
+  "fit": 16,
+  "show": 9,
+  "needs_evidence": false,
+  "angle": "Use quiet months to plan spring work"
+ },
+ {
+  "seed": 20,
+  "title": "Spring rush: be ready before it starts",
+  "pillar": "seasonal",
+  "format": "carousel",
+  "fit": 17,
+  "show": 10,
+  "needs_evidence": false,
+  "angle": "A checklist for the busy season"
+ },
+ {
+  "seed": 21,
+  "title": "The job is done. Now what?",
+  "pillar": "customer-experience",
+  "format": "reel",
+  "fit": 18,
+  "show": 12,
+  "needs_evidence": false,
+  "angle": "Thank-you, review ask, rebook prompt"
+ },
+ {
+  "seed": 22,
+  "title": "Repeat customers on autopilot",
+  "pillar": "systems",
+  "format": "reel",
+  "fit": 19,
+  "show": 13,
+  "needs_evidence": false,
+  "angle": "A simple rebooking reminder flow (concept)"
+ },
+ {
+  "seed": 23,
+  "title": "One number, every enquiry in one place",
+  "pillar": "systems",
+  "format": "static",
+  "fit": 17,
+  "show": 11,
+  "needs_evidence": false,
+  "angle": "Calls, forms and messages in one list"
+ },
+ {
+  "seed": 24,
+  "title": "What we will never automate",
+  "pillar": "trust",
+  "format": "reel",
+  "fit": 17,
+  "show": 11,
+  "needs_evidence": false,
+  "angle": "Where a human must still talk to the customer"
+ },
+ {
+  "seed": 25,
+  "title": "Price on the page or not?",
+  "pillar": "creative",
+  "format": "carousel",
+  "fit": 18,
+  "show": 9,
+  "needs_evidence": false,
+  "angle": "Pros and cons of showing prices"
+ },
+ {
+  "seed": 26,
+  "title": "A tidy van is a marketing channel",
+  "pillar": "creative",
+  "format": "static",
+  "fit": 14,
+  "show": 12,
+  "needs_evidence": false,
+  "angle": "Livery, phone number, QR to booking page"
+ },
+ {
+  "seed": 27,
+  "title": "How AI actually helps a sole trader",
+  "pillar": "ai-explained",
+  "format": "reel",
+  "fit": 23,
+  "show": 12,
+  "needs_evidence": false,
+  "angle": "Plain-English, no hype; concept demo label"
+ },
+ {
+  "seed": 28,
+  "title": "AI receptionist: what it can and can't do",
+  "pillar": "ai-explained",
+  "format": "carousel",
+  "fit": 23,
+  "show": 10,
+  "needs_evidence": false,
+  "angle": "Honest limits"
+ },
+ {
+  "seed": 29,
+  "title": "Your website's one job",
+  "pillar": "creative",
+  "format": "static",
+  "fit": 17,
+  "show": 9,
+  "needs_evidence": false,
+  "angle": "Turn a visit into an enquiry"
+ },
+ {
+  "seed": 30,
+  "title": "Booked while you were up a ladder",
+  "pillar": "speed-to-lead",
+  "format": "reel",
+  "fit": 24,
+  "show": 14,
+  "needs_evidence": false,
+  "angle": "Short version of the pilot for stories"
+ }
+]

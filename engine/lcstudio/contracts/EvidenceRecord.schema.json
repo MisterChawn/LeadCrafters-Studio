@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "lcstudio/EvidenceRecord/v1",
+  "title": "EvidenceRecord/v1",
+  "type": "object",
+  "additionalProperties": true,
+  "properties": {
+    "schema": {
+      "const": "EvidenceRecord/v1"
+    },
+    "brandId": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{1,62}$"
+    },
+    "workspaceId": {
+      "type": "string",
+      "pattern": "^ws-[a-z0-9-]{2,60}$"
+    },
+    "id": {
+      "type": "string"
+    },
+    "claim": {
+      "type": "string"
+    },
+    "sourceUrl": {
+      "type": "string"
+    },
+    "sourceTitle": {
+      "type": "string"
+    },
+    "fetchedAt": {
+      "type": "string"
+    },
+    "quote": {
+      "type": "string",
+      "maxLength": 300
+    },
+    "verifiedBy": {
+      "type": "string"
+    },
+    "confidential": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "schema",
+    "brandId",
+    "workspaceId",
+    "id",
+    "claim",
+    "fetchedAt",
+    "confidential"
+  ]
+}

@@ -1,0 +1,107 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "lcstudio/ContentBrief/v1",
+  "title": "ContentBrief/v1",
+  "type": "object",
+  "additionalProperties": true,
+  "properties": {
+    "schema": {
+      "const": "ContentBrief/v1"
+    },
+    "brandId": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{1,62}$"
+    },
+    "workspaceId": {
+      "type": "string",
+      "pattern": "^ws-[a-z0-9-]{2,60}$"
+    },
+    "id": {
+      "type": "string"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 120
+    },
+    "format": {
+      "enum": [
+        "reel",
+        "carousel",
+        "static",
+        "story"
+      ]
+    },
+    "pillar": {
+      "type": "string"
+    },
+    "audience": {
+      "type": "string",
+      "description": "public description only; never private targeting"
+    },
+    "hooks": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "maxLength": 80
+      },
+      "maxItems": 3
+    },
+    "claims": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "text",
+          "status"
+        ],
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "verified",
+              "concept",
+              "remove"
+            ]
+          },
+          "evidenceId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "label": {
+      "enum": [
+        "Concept demo",
+        "Workflow demo",
+        "none"
+      ]
+    },
+    "score": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "ideaId": {
+      "type": "string"
+    },
+    "dueOn": {
+      "type": "string",
+      "format": "date"
+    }
+  },
+  "required": [
+    "schema",
+    "brandId",
+    "workspaceId",
+    "id",
+    "title",
+    "format",
+    "label"
+  ]
+}
