@@ -77,7 +77,8 @@ def safe_area_violations(video: Path, frames: list[int], safe: dict, luma_min: i
 
 def run_qa(video: Path, out_dir: Path, *, expect_frames: int, fps: int = 30, holds: list[tuple[float, float]] = (),
            transitions: dict[str, int] | None = None, safe: dict | None = None, ui_frames: list[int] | None = None,
-           audio_event_frame: int | None = None, muted_copy: Path | None = None) -> dict:
+           audio_event_frame: int | None = None, muted_copy: Path | None = None, click_wav: Path | None = None,
+           extra_checks: dict | None = None) -> dict:
     out_dir.mkdir(parents=True, exist_ok=True)
     rep: dict = {"file": str(video), "checks": {}, "human_review": [
         "Real-time playback smoothness (watch it at full speed on a phone; stills cannot prove smooth motion)",
@@ -104,12 +105,14 @@ def run_qa(video: Path, out_dir: Path, *, expect_frames: int, fps: int = 30, hol
         viol = safe_area_violations(video, ui_frames, safe)
         c["safe_area"] = {"pass": not viol, "detail": viol, "note": "design margins, not platform guarantees"}
     if audio_event_frame is not None:
-        from .audio_check import check_click_alignment
-        a = check_click_alignment(video, audio_event_frame, fps)
+        from .audio_check import check_click_alignment, check_click_in_mix
+        a = check_click_in_mix(video, click_wav, audio_event_frame, fps) if click_wav else check_click_alignment(video, audio_event_frame, fps)
         c["audio_alignment"] = {"pass": a["status"] == "PASS", "detail": a}
     if muted_copy:
         mv = media.video_summary(muted_copy)
         c["muted_copy"] = {"pass": mv["audio"] is None and mv["frames"] == expect_frames, "detail": f"audio={mv['audio']} frames={mv['frames']}"}
+    for name, chk in (extra_checks or {}).items():   # e.g. the page's own reading-time and text safe-area checks (Lemo films)
+        c[name] = chk
     contact_sheet(video, out_dir / "contact-sheet.jpg")
     rep["artifacts"] = {"contact_sheet": str(out_dir / "contact-sheet.jpg"), "transition_strips": {}}
     for name, f in (transitions or {}).items():

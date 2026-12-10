@@ -71,6 +71,11 @@ def cmd_setup(a):
 
 
 def cmd_pilot(a):
+    if getattr(a, "lemo", False):
+        from . import lemo_pilot
+        r = lemo_pilot.build(rerender=a.rerender)
+        print(json.dumps({k: r["qa"]["checks"][k]["pass"] for k in r["qa"]["checks"]}, indent=1))
+        return 0 if r["qa"]["pass"] else 1
     from . import pilot
     r = pilot.build(rerender_opuscar=a.rerender_opuscar)
     print(json.dumps({"version": r["version"], "review": r["review"], "qa_pass": r["qa"]["pass"]}, indent=2))
@@ -150,7 +155,9 @@ def cmd_create(a):
 
 def cmd_render(a):
     if a.project in ("from-enquiry-to-booked", "pilot"):
-        return cmd_pilot(argparse.Namespace(rerender_opuscar=False))
+        return cmd_pilot(argparse.Namespace(rerender_opuscar=False, lemo=False, rerender=False))
+    if a.project == "enquiry-desk":
+        return cmd_pilot(argparse.Namespace(rerender_opuscar=False, lemo=True, rerender=False))
     print(f"No render pipeline for {a.project!r} yet. Each new piece gets one from the animation engineer "
           "(engine/lcstudio/pilot.py is the reference pipeline).")
     return 1
@@ -324,7 +331,9 @@ def build_parser() -> argparse.ArgumentParser:
     sub = ap.add_subparsers(dest="cmd", required=True)
     s = sub.add_parser("doctor", help="test every integration for real (PASS/BLOCKED/FAILED)"); s.add_argument("--only", nargs="*"); s.set_defaults(fn=cmd_doctor)
     s = sub.add_parser("setup", help="create folders, database, seed ideas, metrics template"); s.set_defaults(fn=cmd_setup)
-    s = sub.add_parser("pilot", help="build the pilot reel into For Review"); s.add_argument("--rerender-opuscar", action="store_true"); s.set_defaults(fn=cmd_pilot)
+    s = sub.add_parser("pilot", help="build the pilot reel into For Review"); s.add_argument("--rerender-opuscar", action="store_true")
+    s.add_argument("--lemo", action="store_true", help="the Lemo Opuscar remake (Studio/Projects/enquiry-desk)"); s.add_argument("--rerender", action="store_true", help="with --lemo: render the picture again")
+    s.set_defaults(fn=cmd_pilot)
     s = sub.add_parser("scout", help="run today's research now"); s.add_argument("--fixtures"); s.add_argument("--check-sources", action="store_true"); s.set_defaults(fn=cmd_scout)
     s = sub.add_parser("shortlist", help="ideas scoring 75+"); s.add_argument("--all", action="store_true"); s.add_argument("--json", action="store_true"); s.set_defaults(fn=cmd_shortlist)
     s = sub.add_parser("week", help="plan five posts (next week if run mid-week)"); s.add_argument("--date"); s.add_argument("--replan", action="store_true"); s.add_argument("--json", action="store_true"); s.set_defaults(fn=cmd_week)

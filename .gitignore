@@ -25,6 +25,10 @@ Studio/Projects/*/releases/*/alt-opening-*.mp4
 Studio/Projects/*/releases/*/bed.wav
 Studio/Projects/*/releases/*/qa/frames/
 Studio/Projects/*/opuscar/*/out/frames/
+# Lemo film projects: renders, mixes and scratch stills (re-creatable with the project's build.sh)
+Studio/Projects/*/out/
+Studio/Projects/*/music/
+Studio/Projects/*/stills/
 .DS_Store
 
 # CONFIDENTIAL / UNAPPROVED — never pushed (the GitHub repo is public)

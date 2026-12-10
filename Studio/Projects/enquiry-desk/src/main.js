@@ -1,0 +1,65 @@
+// Booked While You Work: one take over a cool paper mat on a walnut desk, vertical 1080×1920. Page contract: render(t), DUR, EV, TEXTS, READY.
+// Adapted from the Tabletop App Flythrough engine (Lemo Opuscar): no voice-over and no subtitles, so there is no caption layer; a DOM honesty label instead.
+import * as THREE from 'three';
+import { makeWorld, W, H } from './world.js';
+import { makePost } from './post.js';
+import { makeRig } from './camera.js';
+import { KEYS, SHAKES } from './shots.js';
+import * as F from './film.js';
+
+const FPS = 30, SHUTTER = .3;
+const Q = new URLSearchParams(location.search);
+window.DUR = Q.has('dur') ? Math.min(F.DUR, +Q.get('dur')) : F.DUR;   // ?dur=4 renders just the opening (alternate hooks)
+await Promise.all([document.fonts.load('500 20px JM'), document.fonts.load('600 20px JM'), document.fonts.load('800 40px IN'), document.fonts.load('600 40px IN'), document.fonts.load('400 40px IN')]);
+if (Q.has('nolabel')) document.getElementById('demo').style.display = 'none';
+
+const world = makeWorld({ mat: F.MAT, haze: '#cfc6bb', wood: [124, 84, 58], sun: 0xffd6a8, sunI: 3.9, sunDir: [-2.0, .82, -1.35] }), { renderer, scene, camera, sun, SUNDIR } = world;
+const ev = [];
+const ctx = { world, subj: {}, ev, camera, read: [] };
+const update = F.build(ctx);
+const rig = makeRig(ctx, camera, KEYS, SHAKES);
+const post = makePost(renderer, scene, camera, W, H);
+post.grade.uniforms.amt.value = .2; post.grade.uniforms.warm.value = .07; post.grade.uniforms.lift.value.set(.004, .002, 0); post.grade.uniforms.contrast.value = .12; post.grade.uniforms.sat.value = 1.06;
+post.bloom.strength = .12; post.bloom.threshold = 1.1;
+
+function applyAt(t, jx, jy) {
+  update(t);
+  const { tg, d } = rig.apply(t, jx, jy);
+  sun.target.position.copy(tg); sun.position.copy(tg).addScaledVector(SUNDIR, 4);
+  const hs = Math.min(4, Math.max(.35, d * 1.1));
+  Object.assign(sun.shadow.camera, { left: -hs, right: hs, top: hs, bottom: -hs, near: .1, far: 10 }); sun.shadow.camera.updateProjectionMatrix();
+  const fp = tg.clone().applyMatrix4(camera.matrixWorldInverse); post.dof.focus = Math.max(.05, -fp.z) * 1.25; post.dof.aper = 2.0; post.dof.maxCoc = 5;
+  renderer.toneMappingExposure = 1 + 1.6 * ctx.fx.flash;
+}
+const halton = (i, b) => { let f = 1, r = 0; while (i > 0) { f /= b; r += f * (i % b); i = Math.floor(i / b); } return r; };
+let TC = 0;
+post.accum.N = +(Q.get('n') || 20);
+let SH = SHUTTER;
+const q0 = new THREE.Quaternion(), p0 = new THREE.Vector3();
+function shutterAt(t) {
+  const h = .02; applyAt(t - h, 0, 0); q0.copy(camera.quaternion); p0.copy(camera.position); const d0 = rig.target(t - h).distanceTo(p0);
+  applyAt(t + h, 0, 0); const ang = q0.angleTo(camera.quaternion) + camera.position.distanceTo(p0) / Math.max(.05, d0);
+  const pxPerSec = ang / (2 * h) * H / (camera.fov * Math.PI / 180);
+  return Math.max(.02, Math.min(SHUTTER, 8 * FPS / Math.max(1, pxPerSec)));
+}
+post.accum.setSub = (i, n) => applyAt(TC + ((i + .5) / n - .5) * SH / FPS, halton(i + 1, 2) - .5, halton(i + 1, 3) - .5);
+
+window.render = t => { TC = t; SH = shutterAt(t); post.composer.render(); };
+// what the viewer is meant to read: the honesty label plus the in-world text listed in ctx.read, projected to screen boxes
+const proj = new THREE.Vector3(), label = document.getElementById('demo');
+window.TEXTS = t => {
+  const out = [];
+  if (!Q.has('nolabel')) { const r = label.getBoundingClientRect(); out.push({ id: 'label', text: label.innerText.trim(), x0: r.left, y0: r.top, x1: r.right, y1: r.bottom }); }
+  applyAt(t, 0, 0); camera.updateMatrixWorld();
+  for (const [id, text, t0, t1, corners, pass] of ctx.read) {
+    if (t < t0 || t >= t1) continue;
+    let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9, behind = false;
+    for (const p of corners()) { proj.copy(p).project(camera); if (proj.z > 1) behind = true; const x = (proj.x + 1) / 2 * W, y = (1 - proj.y) / 2 * H; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+    if (!behind) out.push({ id, text, x0, y0, x1, y1, ...(pass ? { pass: true } : {}) });
+  }
+  return out;
+};
+window.EV = ev;
+applyAt(0, 0, 0); renderer.compile(scene, camera);
+window.READY = true;
+window.DBG = (t, names = []) => { applyAt(t, 0, 0); const r = { cam: camera.position.toArray().map(v => +v.toFixed(3)), tg: rig.target(t).toArray().map(v => +v.toFixed(3)) }; for (const n of names) r[n] = ctx.subj[n](t).toArray().map(v => +v.toFixed(3)); return r; };

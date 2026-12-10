@@ -1,0 +1,47 @@
+{
+ "_note": "Copy for Booked While You Work. src/film.js mirrors this (COPY); change both together. Sample business, fictional customer.",
+ "hook": [
+  "Who replies",
+  "while you work?"
+ ],
+ "business": "Sample Window Co.",
+ "customer": "Alex",
+ "service": "Front windows",
+ "price": "£25",
+ "message": "Any day this week?",
+ "offer": "Hi Alex! Friday 10am or 2pm?",
+ "reply": "Yes, Friday 10am.",
+ "slot": "Alex · 10am",
+ "banner": [
+  "New job booked",
+  "Fri 10am · Alex"
+ ],
+ "steps": [
+  "1  Enquiry",
+  "2  Contacted",
+  "3  Agreed",
+  "4  Booked"
+ ],
+ "title": [
+  "Your next job,",
+  "booked while you work."
+ ],
+ "wordmark": "LeadCrafters",
+ "hooks": {
+  "A": [
+   "Who replies",
+   "while you work?"
+  ],
+  "B": [
+   "Hands full.",
+   "Who replies?"
+  ],
+  "C": [
+   "Watch one enquiry",
+   "turn into a booking."
+  ]
+ },
+ "capabilityConfirmed": false,
+ "demoLabelUnconfirmed": "Concept demo",
+ "demoLabelConfirmed": "Workflow demo"
+}

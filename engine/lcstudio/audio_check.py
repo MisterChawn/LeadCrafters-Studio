@@ -81,3 +81,39 @@ def check_click_alignment(media_path: Path, event_frame: int, fps: int = 30, tol
     if not ok:
         res["reason"] = ("early" if err_frames < 0 else "late") if abs(err_frames) > tolerance_frames else ("more than one sound" if len(iv) != 1 else "clipping")
     return res
+
+
+def check_click_in_mix(media_path: Path, click_wav: Path, event_frame: int, fps: int = 30, tolerance_frames: float = 2.0,
+                       window_s: float = 0.5) -> dict:
+    """Where is the Earshot click inside a full mix (score + foley + click)? The plain onset test above needs the click to be the
+    only sound; in a mix it is not. So: decode the encoded master with FFmpeg, load both with Librosa, high-pass both above 2 kHz
+    (where the click lives and the score's low end does not), and cross-correlate the click's own waveform against the master
+    within ±window_s of the expected time. The lag of the best match is where the click actually sits after AAC encoding."""
+    import librosa
+    from scipy.signal import butter, correlate, sosfilt
+    y = decode_audio(media_path)
+    c, _ = librosa.load(str(click_wav), sr=SR, mono=True)
+    sos = butter(4, 2000, "high", fs=SR, output="sos")
+    yh, ch = sosfilt(sos, y), sosfilt(sos, c)
+    expected = event_frame / fps
+    a = max(0, int((expected - window_s) * SR)); b = min(len(yh), int((expected + window_s) * SR) + len(ch))
+    seg = yh[a:b]
+    xc = correlate(seg, ch, mode="valid")
+    # normalise by the energy under the template at each lag, so a loud passage can't win by being loud
+    e = np.sqrt(np.convolve(seg ** 2, np.ones(len(ch)), mode="valid")) * np.sqrt(np.sum(ch ** 2)) + 1e-12
+    ncc = xc / e
+    k = int(np.argmax(ncc))
+    on_click = onset_time(c) or 0.0          # the click file's own lead-in before its first audible sample
+    measured = (a + k) / SR + on_click
+    err = measured - (expected + on_click)
+    peak_dbfs = 20 * np.log10(max(float(np.max(np.abs(y))), 1e-12))
+    clipped = int(np.sum(np.abs(y) >= 0.999))
+    res = {"file": str(media_path), "method": "librosa decode + 2 kHz high-pass + normalised cross-correlation with the Earshot click",
+           "expected_s": round(expected, 4), "measured_s": round((a + k) / SR, 4), "match_score": round(float(ncc[k]), 3),
+           "error_ms": round(err * 1000, 2), "error_frames": round(err * fps, 3), "tolerance_frames": tolerance_frames,
+           "peak_dbfs": round(peak_dbfs, 2), "clipped_samples": clipped}
+    ok = abs(err * fps) <= tolerance_frames and ncc[k] >= 0.3 and clipped == 0
+    res["status"] = "PASS" if ok else "FAILED"
+    if not ok:
+        res["reason"] = "click not found clearly (match score < 0.3)" if ncc[k] < 0.3 else ("clipping" if clipped else ("early" if err < 0 else "late"))
+    return res
