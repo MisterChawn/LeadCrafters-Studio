@@ -7,14 +7,14 @@ _Last updated: 10 Dec 2026. Built and verified on a cloud build machine (Linux).
 |---|---|---|
 | 1. Environment + integrations | **Done**: 7/7 PASS | `lcs doctor`; docs/integrations.md; Studio/Reports/integration/latest/ |
 | 2. AI department | **Done**: Head of Content (main agent via `.claude/settings.json → agent`) + 10 specialists, each with purpose, inputs, forbidden actions, output schema, example, stop condition and failure response | `.claude/agents/`; `--agent` support verified in Claude Code 2.1.341 |
-| 3. Pilot "From Enquiry to Booked" | **Built, awaiting Sam's creative review** (v03) | `For Review/From Enquiry to Booked/v03/`; docs/qa-pilot.md |
-| 4. QA loop | **Done for the pilot**: automated QA on decoded output; independent review → fixes → re-render (v01 → v02 → v03) | releases/vNN/qa/ |
+| 3. Pilot "From Enquiry to Booked" | **Remade in Lemo Opuscar** (replaces the Remotion v03). v04 rendered and passed every automated check, but the independent review sent it back with four framing fixes. Those are fixed in the project and checked on stills; v05 needs a re-render (planned on the Windows PC). | `Studio/Projects/enquiry-desk/`; `For Review/From Enquiry to Booked/v04/` (preview, do not approve) |
+| 4. QA loop | **Done for the pilot**: automated QA on decoded output (now also: reading time and text safe area for every opening, Librosa click check); independent review → fixes → re-render | releases/vNN/qa/ |
 | 5. Automated engine | **Done** (offline-tested). Live feeds untested here because this machine's network blocks them | 69 Python tests + 6 TS tests |
 | 6. File management | **Done**: atomic, idempotent "Approve & save for upload" with London dates | tests/test_export.py (18 tests) |
 | 7. CRM-ready | **Interface only** (no live connection, by design) | docs/crm.md, engine/lcstudio/crm.py |
 
 ## Decisions I need from Sam (only these)
-1. **Creative direction:** watch the v03 pilot (muted first). Approve the look before I make more full videos.
+1. **Creative direction:** watch the v04 Lemo preview (muted first) and send notes. They go into v05 with the four fixes already made.
 2. **Is the AI booking assistant live for a real client?** If yes, I switch the label "Concept demo" → "Workflow demo" (one flag in `story.json`).
 3. **Make the GitHub repository private.** It is currently **public**. I kept the spec, deliverables, research, reports and data out of it, but agent instructions and engine logic are visible.
 4. **Remotion licence:** free up to 3 employees. If LeadCrafters is larger, a company licence is needed before commercial use. Nothing has been bought.
@@ -31,6 +31,11 @@ _Last updated: 10 Dec 2026. Built and verified on a cloud build machine (Linux).
 - Tested on Linux. macOS and Windows installers are generated and unit-tested but not run on those systems.
 
 ## Next
-1. Sam reviews pilot v03 → fixes → approve.
+1. Move the studio to Sam's Windows PC (Windows installer and a Python mastering step still to write), render v05 there, review, then approve.
 2. On Sam's machine: `bash scripts/setup.sh`, `lcs doctor`, `lcs scout --check-sources`.
 3. Produce the first planned week (W51) once the direction is approved.
+
+## Render speed (measured in this cloud container, software WebGL, no GPU)
+- Full quality (12 motion-blur passes, 1080×1920): about 20 s per frame per worker, 87 min for the 26 s reel on 3 workers.
+- Draft still (1 pass): about 2 s per frame, roughly 10× faster. A full draft reel would take about 9 min on 3 workers (estimated from the stills, not yet timed end to end).
+- A machine with a GPU should be much faster still; `lcs doctor` will show whether Chromium uses it.

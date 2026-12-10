@@ -4,11 +4,11 @@
 const LIB = process.env.LIB; const { openDemo, closeServer } = await import(LIB + '/core/render/page.mjs');
 const dir = decodeURIComponent(new URL('..', import.meta.url).pathname).replace(/\/$/, '');
 const step = +(process.argv[2] || .1), S = { l: 96, r: 1080 - 160, t: 220, b: 1920 - 360 };
-const { browser, page } = await openDemo(dir, { w: 1080, h: 1920, q: 'n=1', gl: false });
+const { browser, page } = await openDemo(dir, { w: 1080, h: 1920, q: 'n=1' + (process.argv[3] ? '&hook=' + process.argv[3] : ''), gl: false });
 const res = await page.evaluate(({ step, S }) => {
   const bad = {}, seen = {};
   for (let t = 0; t <= window.DUR + 1e-9; t += step) for (const b of window.TEXTS(t)) {
-    if (b.pass) continue; const full = b.x0 >= 0 && b.y0 >= 0 && b.x1 <= 1080 && b.y1 <= 1920; if (!full) continue;
+    if (b.pass) continue; const off = b.x1 < 0 || b.y1 < 0 || b.x0 > 1080 || b.y0 > 1920; if (off) continue;   // partly off screen inside its read window counts as a violation
     seen[b.id] = (seen[b.id] || 0) + 1;
     const m = Math.max(S.l - b.x0, b.x1 - S.r, S.t - b.y0, b.y1 - S.b);
     if (m > 4) (bad[b.id] ??= []).push([+t.toFixed(2), Math.round(m)]);

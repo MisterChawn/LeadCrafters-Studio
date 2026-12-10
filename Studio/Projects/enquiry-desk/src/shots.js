@@ -28,11 +28,12 @@ export const KEYS = [
   // 7 signature: ride the job to the diary; the reverse pop into Fri 10am
   [15.4, 'job', .85, -.1, .72, 35],
   [15.85, 'slot', .9, -.05, .9, 35],
-  [17.0, 'diary', 1.5, -.02, .98, 35, null, R],
+  [17.8, 'diary', 1.5, -.02, .98, 35, null, R],
   // 8 the bell to the owner's phone; the banner
-  [18.1, 'bell', 1.0, .08, .74, 35],
+  [18.35, 'bell', 1.0, .08, .74, 35],
   [18.7, 'owner', 1.04, .04, .98, 35],
   [20.0, 'owner', 1.0, .02, 1.02, 35, null, R],
+  [20.75, 'owner', 1.9, .03, 1.1, 35],   // rise straight up over the phone first, so it shrinks in place rather than sliding under the label
   // 9 curtain call: one long rise and pull-back over the whole desk, the title card at the front
   [21.7, 'final', 3.85, .04, .98, 36],
   [DUR, 'final', 3.9, .08, 1.0, 36],

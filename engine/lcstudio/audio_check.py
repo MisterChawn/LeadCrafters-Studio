@@ -18,16 +18,23 @@ HOP = 64            # 1.33 ms resolution at 48 kHz
 FRAME_LEN = 256
 
 
-def decode_audio(path: Path, sr: int = SR) -> np.ndarray:
-    """Decode any media file's first audio stream to mono float32 with FFmpeg, then load it with librosa."""
+def decode_audio(path: Path, sr: int = SR, *, with_peak: bool = False):
+    """Decode any media file's first audio stream with FFmpeg and load it with librosa as mono float32.
+
+    Channels are kept in the decode and averaged by librosa: FFmpeg's own `-ac 1` downmix scales each channel by
+    about 0.707 and can push a correlated stereo mix 3 dB above full scale, which would read as false clipping.
+    With with_peak=True also returns the sample peak across the original channels at the file's own rate."""
     import librosa
     with tempfile.TemporaryDirectory() as td:
         wav = Path(td) / "a.wav"
-        r = subprocess.run([tool("ffmpeg"), "-v", "error", "-y", "-i", str(path), "-vn", "-ac", "1", "-ar", str(sr), "-c:a", "pcm_f32le", str(wav)], capture_output=True, text=True)
+        r = subprocess.run([tool("ffmpeg"), "-v", "error", "-y", "-i", str(path), "-vn", "-c:a", "pcm_f32le", str(wav)], capture_output=True, text=True)
         if r.returncode != 0:
             raise RuntimeError(f"could not decode audio from {path.name}: {r.stderr[:300]}")
+        if with_peak:
+            raw, _ = librosa.load(str(wav), sr=None, mono=False)
+            peak = float(np.max(np.abs(raw))) if raw.size else 0.0
         y, _ = librosa.load(str(wav), sr=sr, mono=True)
-    return y
+    return (y, peak) if with_peak else y
 
 
 def active_intervals(y: np.ndarray, sr: int = SR, rel_db: float = -30.0, min_gap_s: float = 0.05) -> list[tuple[float, float]]:
@@ -59,12 +66,12 @@ def onset_time(y: np.ndarray, sr: int = SR, threshold_db: float = -30.0) -> floa
 
 
 def check_click_alignment(media_path: Path, event_frame: int, fps: int = 30, tolerance_frames: float = 2.0) -> dict:
-    y = decode_audio(media_path)
+    y, peak = decode_audio(media_path, with_peak=True)
     iv = active_intervals(y)
     on = onset_time(y)
     expected = event_frame / fps
-    peak_dbfs = 20 * np.log10(max(float(np.max(np.abs(y))), 1e-12))
-    clipped = int(np.sum(np.abs(y) >= 0.999))
+    peak_dbfs = 20 * np.log10(max(peak, 1e-12))
+    clipped = int(peak >= 0.999)
     res = {
         "file": str(media_path), "expected_s": round(expected, 4), "measured_onset_s": None if on is None else round(on, 4),
         "intervals_s": [[round(a, 4), round(b, 4)] for a, b in iv], "interval_count": len(iv),
@@ -91,7 +98,7 @@ def check_click_in_mix(media_path: Path, click_wav: Path, event_frame: int, fps:
     within ±window_s of the expected time. The lag of the best match is where the click actually sits after AAC encoding."""
     import librosa
     from scipy.signal import butter, correlate, sosfilt
-    y = decode_audio(media_path)
+    y, peak = decode_audio(media_path, with_peak=True)
     c, _ = librosa.load(str(click_wav), sr=SR, mono=True)
     sos = butter(4, 2000, "high", fs=SR, output="sos")
     yh, ch = sosfilt(sos, y), sosfilt(sos, c)
@@ -106,8 +113,8 @@ def check_click_in_mix(media_path: Path, click_wav: Path, event_frame: int, fps:
     on_click = onset_time(c) or 0.0          # the click file's own lead-in before its first audible sample
     measured = (a + k) / SR + on_click
     err = measured - (expected + on_click)
-    peak_dbfs = 20 * np.log10(max(float(np.max(np.abs(y))), 1e-12))
-    clipped = int(np.sum(np.abs(y) >= 0.999))
+    peak_dbfs = 20 * np.log10(max(peak, 1e-12))
+    clipped = int(peak >= 0.999)
     res = {"file": str(media_path), "method": "librosa decode + 2 kHz high-pass + normalised cross-correlation with the Earshot click",
            "expected_s": round(expected, 4), "measured_s": round((a + k) / SR, 4), "match_score": round(float(ncc[k]), 3),
            "error_ms": round(err * 1000, 2), "error_frames": round(err * fps, 3), "tolerance_frames": tolerance_frames,

@@ -62,3 +62,20 @@ def test_late_click_fails(tmp_path):
 def test_missing_click_fails(tmp_path):
     r = check_click_in_mix(_bed(tmp_path, None), PROJ / "audio/booking-click.wav", 60, 30)
     assert r["status"] == "FAILED"
+
+
+def test_loud_stereo_is_not_false_clipping(tmp_path):
+    # A correlated stereo mix peaking at about -1.4 dBFS: a naive FFmpeg `-ac 1` downmix reads it as +1.6 dBFS and "clipped".
+    y = sf.read(_bed(tmp_path, 2.0))[0]
+    y = y / np.max(np.abs(y)) * 10 ** (-1.4 / 20)
+    f = tmp_path / "stereo.wav"; sf.write(f, np.stack([y, y], axis=1), 48000, subtype="FLOAT")
+    r = check_click_in_mix(f, PROJ / "audio/booking-click.wav", 60, 30)
+    assert r["status"] == "PASS" and r["clipped_samples"] == 0 and r["peak_dbfs"] < -1.0
+
+
+def test_real_clipping_still_fails(tmp_path):
+    y = sf.read(_bed(tmp_path, 2.0))[0]
+    y = np.clip(y * 6, -1, 1)
+    f = tmp_path / "clipped.wav"; sf.write(f, np.stack([y, y], axis=1), 48000, subtype="FLOAT")
+    r = check_click_in_mix(f, PROJ / "audio/booking-click.wav", 60, 30)
+    assert r["status"] == "FAILED" and r["reason"] == "clipping"

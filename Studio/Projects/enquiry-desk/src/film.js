@@ -28,7 +28,7 @@ export const COPY = {
 
 // ── timeline (film seconds; 120 BPM: beat .5, bar 2; actions on the 16th grid) ──
 export const T = {
-  buzz: .5, typing: [1.0, 2.75], send: 4.0, sent: 4.15, jobPop: 5.0, step1: 4.25,
+  buzz: .5, typing: [1.0, 2.75], send: 4.0, sent: 4.15, jobPop: 5.0, step1: 5.0,
   hop1: [5.5, 5.95], hop2: [6.0, 6.5], lead: 6.25, stamp: 7.5, contacting: 7.5, step2: 7.5,
   hop3: [9.5, 10.0], offer: [10.0, 10.625], envOut: [10.75, 11.25], envTap: 11.25, envBack: [11.5, 12.0], dots: [12.0, 12.25], reply: 12.25, step3: 12.25,
   hop4: [15.0, 15.45], hop5: [15.5, 15.75], rpop: 15.75, click: 16.0, step4: 16.0,
@@ -99,9 +99,11 @@ function drawCust(c, st) {
     c.fillStyle = st.press ? C.accentDeep : C.accent; K.rr(c, 22, 404, w - 44, 56, 16); c.fill();
     K.txt(c, 'Send', w / 2, 433, { size: 21, wt: 800, font: K.SANS, align: 'center' });
   } else if (st.mode === 'sent') {
-    c.fillStyle = C.accent; c.beginPath(); c.arc(w / 2, 110, 40, 0, 7); c.fill(); K.tick(c, w / 2, 112, 36, C.ink, 7);
-    K.txt(c, 'Request sent', w / 2, 184, { size: 24, wt: 800, font: K.SANS, align: 'center' });
-    K.txt(c, 'Thanks, Alex.', w / 2, 214, { size: 17, wt: 500, font: K.SANS, col: C.mute, align: 'center' });
+    c.fillStyle = C.accent; c.beginPath(); c.arc(w / 2, 84, 36, 0, 7); c.fill(); K.tick(c, w / 2, 86, 32, C.ink, 7);
+    c.globalAlpha = st.txt ?? 1;   // the words step aside as the job pops up out of the screen (its pill takes over)
+    K.txt(c, 'Request sent', w / 2, 150, { size: 24, wt: 800, font: K.SANS, align: 'center' });
+    K.txt(c, 'Thanks, Alex.', w / 2, 178, { size: 17, wt: 500, font: K.SANS, col: C.mute, align: 'center' });
+    c.globalAlpha = 1;
   } else {   // chat with the business
     K.txt(c, '‹', 22, 66, { size: 30, wt: 600, col: C.accentDeep });
     c.fillStyle = C.accent; c.beginPath(); c.arc(56, 66, 14, 0, 7); c.fill();
@@ -258,9 +260,9 @@ export function build(ctx) {
 
   // places
   const PL = {
-    jobStart: at('cust', 130, 420, PH), crmSpot: at('crm', 70, 172, TOP), aiSpot: at('ai', 180, 392, TOP),
+    jobStart: at('cust', 130, 440, PH), crmSpot: at('crm', 70, 172, TOP), aiSpot: at('ai', 180, 392, TOP),
     slot: at('diary', SLOT_C[0], SLOT_C[1], TOP), envAi: at('ai', 300, 150, .03), envCust: at('cust', 130, 150, PH + .02),
-    bellUp: at('diary', SLOT_C[0], SLOT_C[1], .11), bellOwner: at('owner', 232, 60, PH + .07),
+    bellUp: at('diary', SLOT_C[0] - 130, SLOT_C[1] + 20, .12), bellOwner: at('owner', 232, 60, PH + .07),
   };
   const jobHops = [
     { t0: T.hop1[0], t1: T.hop1[1], from: PL.jobStart, to: V(-.02, 0, .45), h: .09 },
@@ -292,7 +294,7 @@ export function build(ctx) {
     ['lead', `${COPY.customer} · ${COPY.service} · ${COPY.price}`, T.lead + .15, 9.45, uv('crm', 120, 112, 330, 176)],
     ['offer', COPY.offer, T.offer[0] + .2, 15.0, uv('ai', 104, 106, 340, 186)],
     ['reply', COPY.reply, T.reply, 15.1, uv('ai', 20, 200, 256, 254)],
-    ['slot', COPY.slot, T.click, T.stateOut, uv('diary', SLOT.x, SLOT.y, SLOT.x + SLOT.w, SLOT.y + SLOT.h)],
+    ['slot', COPY.slot, T.click, T.stateOut - .1, uv('diary', SLOT.x, SLOT.y, SLOT.x + SLOT.w, SLOT.y + SLOT.h)],
     ['banner', COPY.banner.join(' · '), T.banner + .2, DUR + 1, uv('owner', 14, 196, 246, 294, PH), true],
     ['title', COPY.title.join(' '), T.titleLand, DUR + 1, () => [bigAt(60, 50), bigAt(860, 50), bigAt(60, 210), bigAt(860, 210)]],
     ['wordmark', COPY.wordmark, T.titleLand, DUR + 1, () => [bigAt(60, 268), bigAt(400, 268), bigAt(60, 318), bigAt(400, 318)]],
@@ -327,7 +329,7 @@ export function build(ctx) {
     // the customer's phone: form (typing) → press → sent → the business's offer arrives → reply → booked
     const typed = Math.floor(seg(t, ...T.typing) * COPY.message.length + 1e-6);
     re('cust', drawCust, t < T.sent ? { mode: 'form', typed, caret: typed < COPY.message.length && Math.floor(t * 4) % 2 === 0 && t > .5, press: t > T.send - .05 && t < T.send + .15 ? 1 : 0 }
-      : t < T.envTap ? { mode: 'sent' } : { mode: 'chat', reply: t >= T.envBack[0] - .1 ? 1 : 0, booked: t >= T.click ? 1 : 0 });
+      : t < T.envTap ? { mode: 'sent', txt: Math.round((1 - seg(t, T.jobPop - .1, T.jobPop + .15)) * 8) / 8 } : { mode: 'chat', reply: t >= T.envBack[0] - .1 ? 1 : 0, booked: t >= T.click ? 1 : 0 });
     re('crm', drawCrm, { lead: t >= T.lead ? 1 : 0, status: t < T.lead ? '' : t < T.contacting ? 'new' : t < T.click ? 'ai' : 'booked' });
     re('ai', drawAi, { offer: Math.round(seg(t, ...T.offer) * 40) / 40, dots: t >= T.dots[0] && t < T.reply ? Math.floor((t - T.dots[0]) * 8) : -1, reply: t >= T.reply ? 1 : 0, agreed: t >= T.step3 ? 1 : 0 });
     re('diary', drawDiary, { booked: t >= T.click ? 1 : 0, glow: t > T.hop4[0] && t < T.click ? 1 : 0 });
