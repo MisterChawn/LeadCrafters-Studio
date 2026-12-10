@@ -1,0 +1,83 @@
+"""Librosa checks for sparse, non-musical effects (the pilot's single booking-save click).
+
+Measured need only (no duplicate of Earshot's own measurement): after the master is encoded and decoded,
+where does the click's energy actually start, and does that sit on the booking-save frame?
+"""
+from __future__ import annotations
+
+import subprocess
+import tempfile
+from pathlib import Path
+
+import numpy as np
+
+from .paths import tool
+
+SR = 48000
+HOP = 64            # 1.33 ms resolution at 48 kHz
+FRAME_LEN = 256
+
+
+def decode_audio(path: Path, sr: int = SR) -> np.ndarray:
+    """Decode any media file's first audio stream to mono float32 with FFmpeg, then load it with librosa."""
+    import librosa
+    with tempfile.TemporaryDirectory() as td:
+        wav = Path(td) / "a.wav"
+        r = subprocess.run([tool("ffmpeg"), "-v", "error", "-y", "-i", str(path), "-vn", "-ac", "1", "-ar", str(sr), "-c:a", "pcm_f32le", str(wav)], capture_output=True, text=True)
+        if r.returncode != 0:
+            raise RuntimeError(f"could not decode audio from {path.name}: {r.stderr[:300]}")
+        y, _ = librosa.load(str(wav), sr=sr, mono=True)
+    return y
+
+
+def active_intervals(y: np.ndarray, sr: int = SR, rel_db: float = -30.0, min_gap_s: float = 0.05) -> list[tuple[float, float]]:
+    """Active intervals from RMS energy: frames within rel_db of the loudest frame, merged across short gaps."""
+    import librosa
+    rms = librosa.feature.rms(y=y, frame_length=FRAME_LEN, hop_length=HOP, center=True)[0]
+    if rms.max() <= 0:
+        return []
+    db = librosa.amplitude_to_db(rms, ref=rms.max())
+    on = db > rel_db
+    times = librosa.frames_to_time(np.arange(len(rms)), sr=sr, hop_length=HOP)
+    out: list[list[float]] = []
+    for t, a in zip(times, on):
+        if a:
+            if out and t - out[-1][1] <= min_gap_s:
+                out[-1][1] = t
+            else:
+                out.append([t, t])
+    return [(a, b) for a, b in out]
+
+
+def onset_time(y: np.ndarray, sr: int = SR, threshold_db: float = -30.0) -> float | None:
+    """Sample-accurate start: first sample whose |amplitude| exceeds threshold_db relative to the peak."""
+    peak = float(np.max(np.abs(y))) if len(y) else 0.0
+    if peak <= 0:
+        return None
+    idx = np.flatnonzero(np.abs(y) >= peak * 10 ** (threshold_db / 20))
+    return float(idx[0] / sr) if len(idx) else None
+
+
+def check_click_alignment(media_path: Path, event_frame: int, fps: int = 30, tolerance_frames: float = 2.0) -> dict:
+    y = decode_audio(media_path)
+    iv = active_intervals(y)
+    on = onset_time(y)
+    expected = event_frame / fps
+    peak_dbfs = 20 * np.log10(max(float(np.max(np.abs(y))), 1e-12))
+    clipped = int(np.sum(np.abs(y) >= 0.999))
+    res = {
+        "file": str(media_path), "expected_s": round(expected, 4), "measured_onset_s": None if on is None else round(on, 4),
+        "intervals_s": [[round(a, 4), round(b, 4)] for a, b in iv], "interval_count": len(iv),
+        "tolerance_frames": tolerance_frames, "peak_dbfs": round(peak_dbfs, 2), "clipped_samples": clipped,
+    }
+    if on is None:
+        res.update(status="FAILED", reason="no audio energy found")
+        return res
+    err_frames = (on - expected) * fps
+    res["error_ms"] = round((on - expected) * 1000, 2)
+    res["error_frames"] = round(err_frames, 3)
+    ok = abs(err_frames) <= tolerance_frames and len(iv) == 1 and clipped == 0
+    res["status"] = "PASS" if ok else "FAILED"
+    if not ok:
+        res["reason"] = ("early" if err_frames < 0 else "late") if abs(err_frames) > tolerance_frames else ("more than one sound" if len(iv) != 1 else "clipping")
+    return res

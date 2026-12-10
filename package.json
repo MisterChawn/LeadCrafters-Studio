@@ -1,0 +1,26 @@
+{
+  "name": "leadcrafters-studio",
+  "version": "0.1.0",
+  "private": true,
+  "description": "LeadCrafters Studio render stack: Remotion compositions (TypeScript/React) rendered locally with FFmpeg.",
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "studio": "remotion studio remotion/src/index.ts",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.484",
+    "@remotion/renderer": "4.0.484",
+    "@remotion/bundler": "4.0.484",
+    "react": "19.2.7",
+    "react-dom": "19.2.7",
+    "remotion": "4.0.484",
+    "playwright-core": "1.63.0",
+    "three": "0.170.0"
+  },
+  "devDependencies": {
+    "@types/react": "19.2.17",
+    "typescript": "6.0.3"
+  }
+}

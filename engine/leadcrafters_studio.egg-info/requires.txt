@@ -1,0 +1,9 @@
+earshot[measure]
+librosa
+numpy>=1.26
+soundfile>=0.12
+jsonschema>=4.21
+tzdata>=2024.1
+
+[dev]
+pytest>=8

@@ -1,0 +1,14 @@
+{
+  "_note": "Shared by the Lemo Opuscar page (index.html) and the Remotion master, so the gold sweep line matches to the pixel.",
+  "size": [1080, 1920],
+  "fps": 30,
+  "dur": 9.0,
+  "angleDeg": -40,
+  "start": [-60, 1780],
+  "stripWidth": 250,
+  "p0": 520,
+  "speed": 86,
+  "discR": 118,
+  "phone": { "x": 236, "y": 1010, "rotDeg": -14, "w": 150, "h": 300, "lightAt": 0.55 },
+  "notifyAt": 3.9
+}

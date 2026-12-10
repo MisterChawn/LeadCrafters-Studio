@@ -1,0 +1,39 @@
+{
+  "schema": "ContentBrief.storyFixture/v1",
+  "brandId": "leadcrafters",
+  "workspaceId": "ws-leadcrafters",
+  "jobId": "pilot-001",
+  "title": "From Enquiry to Booked",
+  "capabilityConfirmed": false,
+  "demoLabelConfirmed": "Workflow demo",
+  "demoLabelUnconfirmed": "Concept demo",
+  "customer": { "name": "Alex", "fictional": true },
+  "business": { "label": "Sample business", "fictional": true },
+  "service": { "name": "Front window clean", "pricePounds": 25, "priceType": "fixed" },
+  "otherServices": [ { "name": "Front and back windows", "pricePounds": 40 } ],
+  "slot": { "day": "Friday", "time": "10am", "timeShort": "10", "availability": "dummy" },
+  "copy": {
+    "hook": "You’re halfway through a job.",
+    "hookQuestion": "Who replies to the next lead?",
+    "hookShort": "Hands full. Who replies?",
+    "sendButton": "Send enquiry",
+    "crmName": "LeadCrafters CRM",
+    "statusNew": "New lead",
+    "statusContacting": "AI team contacting",
+    "statusBooked": "Booked",
+    "assistantLabel": "AI booking assistant",
+    "assistantOffer": "Hi {customer}, {day} at {time} is free for £{price}. Shall I book you in?",
+    "customerReply": "Yes please, {day} at {timeShort} works.",
+    "consentTag": "Customer agreed",
+    "recheck": "Rechecking availability",
+    "customerConfirm": "Confirmed · {day} · {time}",
+    "ownerNotify": "New job booked · {day} {time}",
+    "tagline": "Your next job, booked while you work.",
+    "follow": "Follow for more ways to run a busy business."
+  },
+  "hooks": {
+    "A": "You’re halfway through a job.|Who replies to the next lead?",
+    "B": "This job came in without|picking up the phone.",
+    "C": "Watch one enquiry|turn into a booking."
+  }
+}

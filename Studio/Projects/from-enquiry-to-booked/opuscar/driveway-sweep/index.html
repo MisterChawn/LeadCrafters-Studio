@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>LeadCrafters · Driveway sweep (Lemo Opuscar shot)</title>
+<!--
+  Original motion shot for the pilot "From Enquiry to Booked", built in the Lemo-Opuscar workflow
+  (TECHNIQUE.md §2: a page exposing DUR / render(t) / READY, captured frame by frame by core/render/video.mjs).
+  Style base: styles/dark-keynote (near-black stage, one luminous accent reserved for the protagonist,
+  light as the reveal tool), re-skinned to LeadCrafters tokens: #0B0B0B / #F5F5F5 / gold #E8A33D.
+  Top-down illustrated block-paving driveway: an owner pushes a rotary surface cleaner along a diagonal strip;
+  the cleaned strip's upper edge is the gold sweep line that the master later carries through the CRM.
+  Deterministic: seeded noise only, no Date.now / Math.random, no state carried between frames.
+  Silent: no audio is produced here.
+-->
+<style>html,body{margin:0;background:#0B0B0B;overflow:hidden}canvas{display:block}</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script type="module">
+import { mulberry, clamp, seg, ss, eo, lerp } from '/core/lib.js';
+
+const G = await (await fetch('geometry.json')).json();
+const W = innerWidth, H = innerHeight;               // 1080 × 1920 via --size
+const sx = W / G.size[0];                              // layout scale (1 at the master size)
+const cv = document.getElementById('c'); cv.width = W; cv.height = H;
+const ctx = cv.getContext('2d');
+
+const GOLD = '#E8A33D', OFF = '#F5F5F5', MATTE = '#0B0B0B';
+const A = G.angleDeg * Math.PI / 180;
+const D = [Math.cos(A), Math.sin(A)];                  // sweep direction (up and to the right)
+const NU = [D[1], -D[0]];                              // normal on the upper-left side
+const S = [G.start[0] * sx, G.start[1] * sx], HW = G.stripWidth * sx / 2, R = G.discR * sx;
+const reach = t => (G.p0 + G.speed * t) * sx;          // strip length at time t (constant working pace)
+
+// ── paving textures, built once (deterministic) ──────────────────────────────────────────
+function paving(dirty) {
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const g = c.getContext('2d'), rnd = mulberry(dirty ? 911 : 517);
+  g.fillStyle = dirty ? '#14120f' : '#23201c'; g.fillRect(0, 0, W, H);
+  const bw = 116 * sx, bh = 58 * sx, j = 3 * sx;
+  g.save(); g.translate(W / 2, H / 2); g.rotate(Math.PI / 4);
+  const span = Math.hypot(W, H) / 2 + bw;
+  for (let r = -Math.ceil(span / bh); r <= Math.ceil(span / bh); r++) {
+    const off = (r & 1) ? bw / 2 : 0;
+    for (let k = -Math.ceil(span / bw) - 1; k <= Math.ceil(span / bw); k++) {
+      const x = k * bw + off, y = r * bh, v = rnd();
+      const l = dirty ? 10 + v * 5 : 21 + v * 5;        // lightness per block
+      g.fillStyle = `hsl(32 ${dirty ? 7 : 6}% ${l}%)`;
+      g.fillRect(x + j / 2, y + j / 2, bw - j, bh - j);
+      // clean blocks keep a crisp bevel; dirty blocks lose it under grime
+      g.fillStyle = dirty ? 'rgba(245,245,245,0.012)' : 'rgba(245,245,245,0.05)';
+      g.fillRect(x + j / 2, y + j / 2, bw - j, 2 * sx);
+    }
+  }
+  g.restore();
+  if (dirty) {                                          // grime: soft blotches and darker joints
+    for (let i = 0; i < 70; i++) {
+      const x = rnd() * W, y = rnd() * H, rr = (60 + rnd() * 220) * sx;
+      const gr = g.createRadialGradient(x, y, 0, x, y, rr);
+      const tone = rnd() < 0.3 ? '22,24,16' : '0,0,0';
+      gr.addColorStop(0, `rgba(${tone},${0.18 + rnd() * 0.22})`); gr.addColorStop(1, `rgba(${tone},0)`);
+      g.fillStyle = gr; g.fillRect(x - rr, y - rr, rr * 2, rr * 2);
+    }
+    for (let i = 0; i < 2600; i++) {                    // fine speckle
+      g.fillStyle = `rgba(0,0,0,${0.15 + rnd() * 0.3})`;
+      g.fillRect(rnd() * W, rnd() * H, (1 + rnd() * 2) * sx, (1 + rnd() * 2) * sx);
+    }
+  }
+  return c;
+}
+const DIRTY = paving(true), CLEAN = paving(false);
+
+// ── helpers ──────────────────────────────────────────────────────────────────────────────
+const at = (p, off = 0) => [S[0] + D[0] * p + NU[0] * off, S[1] + D[1] * p + NU[1] * off];
+const rr = (x, y, w, h, r) => { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); };
+function stripPath(p) {                                   // capsule: straight sides, round leading edge
+  const a = at(-400 * sx, HW), b = at(p, HW), c = at(p, -HW), d = at(-400 * sx, -HW), C = at(p);
+  ctx.beginPath(); ctx.moveTo(...a); ctx.lineTo(...b);
+  ctx.arc(C[0], C[1], HW, A - Math.PI / 2, A + Math.PI / 2, false);
+  ctx.lineTo(...c); ctx.lineTo(...d); ctx.closePath();
+}
+
+function drawOwner(t, C) {
+  const back = R + 150 * sx, O = [C[0] - D[0] * back, C[1] - D[1] * back];
+  const bob = Math.sin(t * 2 * Math.PI / 1.15) * 3 * sx;        // walking rhythm, gentle
+  ctx.save(); ctx.translate(O[0], O[1]); ctx.rotate(A + Math.PI / 2);   // local: -y = forward (towards the disc)
+  ctx.translate(bob * 0.4, 0);
+  ctx.fillStyle = 'rgba(0,0,0,0.38)'; ctx.beginPath(); ctx.ellipse(16 * sx, 20 * sx, 92 * sx, 56 * sx, 0, 0, Math.PI * 2); ctx.fill();
+  // feet stepping behind the shoulders (top-down walk)
+  const step = Math.sin(t * 2 * Math.PI / 1.15);
+  ctx.fillStyle = '#151515';
+  for (const s of [-1, 1]) { ctx.beginPath(); ctx.ellipse(s * 30 * sx, (40 + s * step * 16) * sx, 17 * sx, 30 * sx, 0, 0, Math.PI * 2); ctx.fill(); }
+  // arms: shoulder to the handle bar, hands on the bar
+  ctx.lineCap = 'round';
+  for (const s of [-1, 1]) {
+    ctx.strokeStyle = '#46423d'; ctx.lineWidth = 24 * sx;
+    ctx.beginPath(); ctx.moveTo(s * 62 * sx, -10 * sx); ctx.lineTo(s * 40 * sx, -98 * sx + bob); ctx.stroke();
+    ctx.fillStyle = '#8c7a68'; ctx.beginPath(); ctx.arc(s * 38 * sx, -104 * sx + bob, 12 * sx, 0, Math.PI * 2); ctx.fill();
+  }
+  // shoulders / work jacket
+  const sh = ctx.createLinearGradient(0, -34 * sx, 0, 34 * sx); sh.addColorStop(0, '#7a766e'); sh.addColorStop(1, '#4f4b45');
+  ctx.fillStyle = sh; rr(-84 * sx, -32 * sx, 168 * sx, 64 * sx, 30 * sx); ctx.fill();
+  ctx.fillStyle = 'rgba(245,245,245,0.08)'; rr(-72 * sx, -30 * sx, 144 * sx, 10 * sx, 5 * sx); ctx.fill();
+  // head with a cap, peak pointing forward
+  ctx.fillStyle = '#1d1d1d'; ctx.beginPath(); ctx.ellipse(0, -46 * sx, 26 * sx, 14 * sx, 0, Math.PI, 0); ctx.fill();
+  ctx.fillStyle = '#2a2a2a'; ctx.beginPath(); ctx.arc(0, -4 * sx, 33 * sx, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = 'rgba(245,245,245,0.10)'; ctx.beginPath(); ctx.arc(-8 * sx, -12 * sx, 14 * sx, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+  return O;
+}
+
+function drawCleaner(t, C) {
+  // handle: two rails from the disc back to a bar in the owner's hands
+  ctx.strokeStyle = '#2c2c2c'; ctx.lineWidth = 9 * sx; ctx.lineCap = 'round';
+  const hb = [C[0] - D[0] * (R + 46 * sx), C[1] - D[1] * (R + 46 * sx)];
+  for (const s of [-1, 1]) {
+    const a = [C[0] - D[0] * R * 0.7 + NU[0] * s * 36 * sx, C[1] - D[1] * R * 0.7 + NU[1] * s * 36 * sx];
+    const b = [hb[0] + NU[0] * s * 36 * sx, hb[1] + NU[1] * s * 36 * sx];
+    ctx.beginPath(); ctx.moveTo(...a); ctx.lineTo(...b); ctx.stroke();
+  }
+  ctx.lineWidth = 12 * sx; ctx.beginPath(); ctx.moveTo(hb[0] + NU[0] * 46 * sx, hb[1] + NU[1] * 46 * sx); ctx.lineTo(hb[0] - NU[0] * 46 * sx, hb[1] - NU[1] * 46 * sx); ctx.stroke();
+  // disc shadow, body, spray bar, gold rim (the light that cleans)
+  ctx.fillStyle = 'rgba(0,0,0,0.45)'; ctx.beginPath(); ctx.arc(C[0] + 12 * sx, C[1] + 18 * sx, R * 1.02, 0, Math.PI * 2); ctx.fill();
+  const body = ctx.createRadialGradient(C[0] - R * 0.35, C[1] - R * 0.45, R * 0.1, C[0], C[1], R);
+  body.addColorStop(0, '#2b2b2b'); body.addColorStop(1, '#121212');
+  ctx.fillStyle = body; ctx.beginPath(); ctx.arc(C[0], C[1], R, 0, Math.PI * 2); ctx.fill();
+  const spin = t * 2 * Math.PI * 0.32;                  // slow on screen: reads as turning, never strobes
+  ctx.strokeStyle = 'rgba(245,245,245,0.10)'; ctx.lineWidth = 3 * sx;
+  for (let k = 0; k < 2; k++) { const a = spin + k * Math.PI / 2; ctx.beginPath(); ctx.moveTo(C[0] + Math.cos(a) * R * 0.78, C[1] + Math.sin(a) * R * 0.78); ctx.lineTo(C[0] - Math.cos(a) * R * 0.78, C[1] - Math.sin(a) * R * 0.78); ctx.stroke(); }
+  ctx.fillStyle = '#303030'; ctx.beginPath(); ctx.arc(C[0], C[1], 24 * sx, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = 'rgba(245,245,245,0.16)'; ctx.lineWidth = 2 * sx; ctx.beginPath(); ctx.arc(C[0], C[1], R - 1 * sx, 0, Math.PI * 2); ctx.stroke();
+  ctx.strokeStyle = GOLD; ctx.globalAlpha = 0.9; ctx.lineWidth = 4 * sx;
+  ctx.beginPath(); ctx.arc(C[0], C[1], R + 3 * sx, A - Math.PI * 0.62, A + Math.PI * 0.62); ctx.stroke(); ctx.globalAlpha = 1;
+  // hose: from the back of the disc, along the strip's lower edge, off the bottom-left of frame
+  const h0 = [C[0] - D[0] * R * 0.55 - NU[0] * R * 0.75, C[1] - D[1] * R * 0.55 - NU[1] * R * 0.75];
+  const h1 = at(Math.max(reach(0) - 520 * sx, -200 * sx), -HW + 38 * sx);
+  ctx.strokeStyle = '#0c0c0c'; ctx.lineWidth = 12 * sx;
+  ctx.beginPath(); ctx.moveTo(...h0); ctx.bezierCurveTo(h0[0] - D[0] * 260 * sx - NU[0] * 30 * sx, h0[1] - D[1] * 260 * sx - NU[1] * 30 * sx, h1[0] + 120 * sx, h1[1], -40 * sx, H + 30 * sx); ctx.stroke();
+  ctx.strokeStyle = 'rgba(245,245,245,0.07)'; ctx.lineWidth = 3 * sx; ctx.stroke();
+}
+
+function drawPhone(t) {
+  const P = G.phone, x = P.x * sx, y = P.y * sx, w = P.w * sx, h = P.h * sx;
+  // lit while the first enquiry lands (0.55 s → 2.9 s), and again when the booking is confirmed
+  const on1 = ss(seg(t, P.lightAt, P.lightAt + 0.3)) * (1 - ss(seg(t, 2.75, 3.0)));
+  const on2 = ss(seg(t, G.notifyAt, G.notifyAt + 0.3));
+  const on = Math.max(on1, on2);
+  ctx.save(); ctx.translate(x, y); ctx.rotate(P.rotDeg * Math.PI / 180);
+  if (on > 0) {
+    const gl = ctx.createRadialGradient(0, 0, 0, 0, 0, 300 * sx);
+    gl.addColorStop(0, `rgba(232,163,61,${0.26 * on})`); gl.addColorStop(1, 'rgba(232,163,61,0)');
+    ctx.fillStyle = gl; ctx.fillRect(-300 * sx, -300 * sx, 600 * sx, 600 * sx);
+  }
+  ctx.fillStyle = 'rgba(0,0,0,0.5)'; rr(-w / 2 + 10 * sx, -h / 2 + 14 * sx, w, h, 28 * sx); ctx.fill();
+  ctx.fillStyle = '#101010'; rr(-w / 2, -h / 2, w, h, 28 * sx); ctx.fill();
+  ctx.strokeStyle = 'rgba(245,245,245,0.2)'; ctx.lineWidth = 2 * sx; ctx.stroke();
+  const m = 9 * sx; rr(-w / 2 + m, -h / 2 + m, w - 2 * m, h - 2 * m, 21 * sx);
+  ctx.fillStyle = '#050505'; ctx.fill();
+  if (on > 0) {
+    ctx.save(); ctx.clip();
+    const sc = ctx.createLinearGradient(0, -h / 2, 0, h / 2);
+    sc.addColorStop(0, `rgba(40,34,26,${on})`); sc.addColorStop(1, `rgba(14,13,12,${on})`);
+    ctx.fillStyle = sc; ctx.fillRect(-w / 2, -h / 2, w, h);
+    // one notification card on the lock screen, settling down from the top
+    const drop = (1 - eo(seg(t, (t > G.notifyAt ? G.notifyAt : P.lightAt) + 0.05, (t > G.notifyAt ? G.notifyAt : P.lightAt) + 0.45))) * 26 * sx;
+    ctx.globalAlpha = on; ctx.fillStyle = 'rgba(245,245,245,0.92)'; rr(-w / 2 + 18 * sx, -h / 2 + 52 * sx - drop, w - 36 * sx, 50 * sx, 12 * sx); ctx.fill();
+    ctx.fillStyle = GOLD; ctx.beginPath(); ctx.arc(-w / 2 + 38 * sx, -h / 2 + 77 * sx - drop, 8 * sx, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = 'rgba(11,11,11,0.55)'; rr(-w / 2 + 54 * sx, -h / 2 + 68 * sx - drop, 60 * sx, 6 * sx, 3 * sx); ctx.fill(); rr(-w / 2 + 54 * sx, -h / 2 + 81 * sx - drop, 40 * sx, 6 * sx, 3 * sx); ctx.fill();
+    ctx.restore();
+  }
+  ctx.restore();
+}
+
+window.DUR = G.dur;
+window.EV = [{ t: G.phone.lightAt, type: 'phone-light' }, { t: G.notifyAt, type: 'owner-notified' }];
+window.GEOM = { S, D, NU, HW, R, reach };            // exposed for the integration check
+window.render = (t) => {
+  t = clamp(t, 0, G.dur);
+  const p = reach(t), C = at(p);
+  ctx.drawImage(DIRTY, 0, 0);
+  // the cleaned strip: crisp paving, wet near the disc, drying behind it
+  ctx.save(); stripPath(p); ctx.clip();
+  ctx.drawImage(CLEAN, 0, 0);
+  const wet = ctx.createRadialGradient(C[0], C[1], R * 0.6, C[0], C[1], 520 * sx);
+  wet.addColorStop(0, 'rgba(0,0,0,0.30)'); wet.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = wet; ctx.fillRect(0, 0, W, H);
+  const sheenP = p - 260 * sx, s0 = at(sheenP - 160 * sx), s1 = at(sheenP + 160 * sx);
+  const sheen = ctx.createLinearGradient(s0[0], s0[1], s1[0], s1[1]);
+  sheen.addColorStop(0, 'rgba(245,245,245,0)'); sheen.addColorStop(0.5, 'rgba(245,245,245,0.06)'); sheen.addColorStop(1, 'rgba(245,245,245,0)');
+  ctx.fillStyle = sheen; ctx.fillRect(0, 0, W, H);
+  ctx.restore();
+  // the gold sweep line: the upper edge of the clean strip, brightest at the disc
+  const e0 = at(-400 * sx, HW), e1 = at(p, HW);
+  const lg = ctx.createLinearGradient(...at(p - 900 * sx, HW), ...e1);
+  lg.addColorStop(0, 'rgba(232,163,61,0.25)'); lg.addColorStop(1, 'rgba(232,163,61,1)');
+  ctx.strokeStyle = lg; ctx.lineWidth = 5 * sx; ctx.lineCap = 'butt';
+  ctx.beginPath(); ctx.moveTo(...e0); ctx.lineTo(...e1); ctx.stroke();
+  // lower edge: a quiet off-white hairline, so the strip reads as a strip
+  ctx.strokeStyle = 'rgba(245,245,245,0.10)'; ctx.lineWidth = 2 * sx;
+  ctx.beginPath(); ctx.moveTo(...at(-400 * sx, -HW)); ctx.lineTo(...at(p, -HW)); ctx.stroke();
+  drawPhone(t);
+  drawCleaner(t, C);
+  drawOwner(t, C);
+  // stage light (dark-keynote): a lift over the working area, 50 % corner vignette, no grain
+  const lift = ctx.createRadialGradient(C[0], C[1], 0, C[0], C[1], 900 * sx);
+  lift.addColorStop(0, 'rgba(245,235,220,0.05)'); lift.addColorStop(1, 'rgba(245,235,220,0)');
+  ctx.fillStyle = lift; ctx.fillRect(0, 0, W, H);
+  const vg = ctx.createRadialGradient(W * 0.55, H * 0.55, H * 0.22, W * 0.5, H * 0.5, H * 0.78);
+  vg.addColorStop(0, 'rgba(11,11,11,0)'); vg.addColorStop(1, 'rgba(11,11,11,0.62)');
+  ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
+};
+window.render(0);
+window.READY = true;
+</script>
+</body>
+</html>

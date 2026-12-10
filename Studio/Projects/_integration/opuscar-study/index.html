@@ -1,0 +1,18 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Opuscar motion study (integration fixture)</title>
+<style>html,body{margin:0;background:#0B0B0B;overflow:hidden}canvas{display:block}</style></head><body><canvas id="c"></canvas>
+<script type="module">
+// Original silent motion study made in the Lemo-Opuscar workflow (render(t) page → core/render/video.mjs).
+// A diagonal gold sweep crosses the matte stage and leaves a lit strip: the motif of the pilot, in one second.
+import { seg, eio } from '/core/lib.js';
+const W = innerWidth, H = innerHeight, cv = document.getElementById('c'); cv.width = W; cv.height = H;
+const g = cv.getContext('2d');
+window.DUR = 1.0;
+window.render = (t) => {
+  const k = eio(seg(t, 0, 0.8));                      // ends still: 0.8–1.0 s hold
+  const x = 1080 * k, y0 = 1500 - 906 * k;             // the line runs from (0,1500) to (1080,594)
+  g.fillStyle = '#0B0B0B'; g.fillRect(0, 0, W, H);
+  g.fillStyle = '#1E1C19'; g.beginPath(); g.moveTo(0, 1500); g.lineTo(x, y0); g.lineTo(x, y0 + 300); g.lineTo(0, 1800); g.closePath(); g.fill();
+  g.strokeStyle = '#E8A33D'; g.lineWidth = 6; g.beginPath(); g.moveTo(0, 1500); g.lineTo(x, y0); g.stroke();
+};
+window.render(0); window.READY = true;
+</script></body></html>

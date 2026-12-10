@@ -1,0 +1,13 @@
+Metadata-Version: 2.4
+Name: leadcrafters-studio
+Version: 0.1.0
+Summary: LeadCrafters Studio: local-first content department (CLI, scheduler, review screen, QA).
+Requires-Python: <3.14,>=3.11
+Requires-Dist: earshot[measure]
+Requires-Dist: librosa
+Requires-Dist: numpy>=1.26
+Requires-Dist: soundfile>=0.12
+Requires-Dist: jsonschema>=4.21
+Requires-Dist: tzdata>=2024.1
+Provides-Extra: dev
+Requires-Dist: pytest>=8; extra == "dev"

@@ -1,0 +1,6 @@
+{
+  "schema": "CaptionVariants/v1",
+  "_rule": "The unconfirmed variant is used until Sam confirms the capability in story.json (capabilityConfirmed). No internal notes in either.",
+  "confirmed": "You’re on a job when the next enquiry lands. In this demo, the lead goes straight into LeadCrafters CRM. Our AI booking assistant offers an available slot, waits for the customer to agree and confirms the job in the diary.\n\nHow do you handle new enquiries when your hands are full?\n\nWorkflow demo: illustrative screens, a fictional customer and sample availability.\n\n#smallbusiness #windowcleaning #exteriorcleaning #tradesuk #ukbusiness",
+  "unconfirmed": "You’re on a job when the next enquiry lands. In this concept demo of a proposed workflow, the lead goes straight into LeadCrafters CRM. An AI booking assistant offers an available slot, waits for the customer to agree and confirms the job in the diary.\n\nHow do you handle new enquiries when your hands are full?\n\nConcept demo: illustrative screens, a fictional customer and sample availability.\n\n#smallbusiness #windowcleaning #exteriorcleaning #tradesuk #ukbusiness"
+}

@@ -1,0 +1,40 @@
+# third-party code and binaries (fetched by scripts/setup.sh, pinned in vendor.lock.json)
+vendor/
+tools/ffmpeg/ffmpeg
+tools/ffmpeg/ffprobe
+node_modules/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Remotion staging (copied in by scripts/render.mjs)
+remotion/public/
+
+# local state and secrets
+.env
+Studio/Data/*.sqlite*
+Studio/Data/staging/
+Studio/Data/*.lock
+Studio/Data/runtime/
+
+# heavy intermediates (re-creatable from source); final deliverables live in For Review / Latest Content
+Studio/Projects/*/releases/*/picture.mp4
+Studio/Projects/*/releases/*/master*.mp4
+Studio/Projects/*/releases/*/alt-opening-*.mp4
+Studio/Projects/*/releases/*/bed.wav
+Studio/Projects/*/releases/*/qa/frames/
+Studio/Projects/*/opuscar/*/out/frames/
+.DS_Store
+
+# CONFIDENTIAL / UNAPPROVED — never pushed (the GitHub repo is public)
+Leadcrafters-Studio-Full.md
+Private/
+For Review/
+Latest Content/
+Studio/Projects/*/releases/
+Studio/Research/
+Studio/Reports/*
+!Studio/Reports/integration/
+Studio/Data/*
+!Studio/Data/.gitkeep
