@@ -26,6 +26,9 @@ engine/lcstudio    Python engine + `lcs` CLI  remotion/src      compositions    
 
 Tests: `.venv/bin/python -m pytest` and `node --test tests/booking-flow.test.ts`.
 
+## Make requests (dashboard → Make)
+Sam's requests land in `Private/requests/<slug>/request.json` with his files in `inbox/`. Build in the chosen Opuscar style and Earshot kit; one round of changes from his notes; reuse an existing project as a template where it fits; keep client names and files out of the repo.
+
 ## Craft rules (from the pilot)
 - 1080×1920, 30 fps, H.264 yuv420p, fast start. Brand #0B0B0B / #F5F5F5 / #E8A33D, Inter. Safe area: left 96, right 160, top 220, bottom 360.
 - Text minimums: captions on screen ≥56 px, supporting ≥32 px. Max one line-carry per film. Easing from the brand tokens; no bounce.

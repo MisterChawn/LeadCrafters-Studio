@@ -22,6 +22,7 @@ On Windows use `.venv\Scripts\lcs`. Tip: add `.venv/bin` to your PATH so `lcs` w
   - **Calendar:** the five-post week.
   - **Review:** watch the post, read the caption, then **Approve & save for upload** or send a change request.
   - **Results:** your imported metrics.
+  - **Make:** pick one of the 99 Opuscar styles (posters, stills and each style's demo film with sound), write the hook, script and shots, attach your recordings, hear the Earshot sound kits, see a rough storyboard, then save the request. It's saved privately in `Private/requests/`; then run `claude` and say "Build the request in Private/requests/<name>/request.json".
   - The **Ask the Head of Content** box is on Today.
 - **Talk to the department:** run `claude` in this folder. The Head of Content is the default agent and commissions the 10 specialists.
 - **Upload:** approved posts land in `Latest Content/<date>/<NN - Title>/` as `01 - Reel.mp4`, `02 - Caption.txt` and `03 - Cover.jpg`. The newest is always at the top. `lcs export --open` opens it.
