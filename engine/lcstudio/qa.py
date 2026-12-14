@@ -90,7 +90,10 @@ def run_qa(video: Path, out_dir: Path, *, expect_frames: int, fps: int = 30, hol
     rep["summary"] = v
     c["spec"] = {"pass": v["codec"] == "h264" and (v["width"], v["height"]) == (W, H) and v["pix_fmt"] == "yuv420p" and abs(v["fps"] - fps) < 1e-6,
                  "detail": f"{v['codec']} {v['width']}x{v['height']} {v['pix_fmt']} {v['fps']} fps"}
-    c["frame_count"] = {"pass": v["frames"] == expect_frames, "detail": f"{v['frames']} (expected {expect_frames})"}
+    checked = bool(expect_frames)   # `lcs inspect` without --frames: nothing to compare against, so check consistency only
+    if not checked:
+        expect_frames = v["frames"]
+    c["frame_count"] = {"pass": v["frames"] == expect_frames, "detail": f"{v['frames']} (expected {expect_frames})" if checked else f"{v['frames']} (no expected count given)"}
     c["duration"] = {"pass": abs(v["video_duration"] - expect_frames / fps) < 0.001 and abs(v["duration"] - expect_frames / fps) < 0.02,
                      "detail": f"picture {v['video_duration']:.3f} s, container {v['duration']:.3f} s"}
     c["faststart"] = {"pass": media.mp4_faststart(video)}

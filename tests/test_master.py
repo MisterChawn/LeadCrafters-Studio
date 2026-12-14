@@ -32,3 +32,11 @@ def test_declared_end_hold_is_accepted(tmp_path):
     bad = run_qa(v, tmp_path / "qa1", expect_frames=90)["checks"]["freezes"]
     ok = run_qa(v, tmp_path / "qa2", expect_frames=90, holds=[(1.0, 3.0)])["checks"]["freezes"]
     assert not bad["pass"] and ok["pass"]
+
+
+def test_inspect_without_expected_frames_is_not_a_failure(tmp_path):
+    from lcstudio.qa import run_qa
+    v = tmp_path / "any.mp4"; _clip(v, "yuv420p")
+    c = run_qa(v, tmp_path / "qa", expect_frames=0)["checks"]
+    assert c["frame_count"]["pass"] and "no expected count" in c["frame_count"]["detail"]
+    assert c["duration"]["pass"]
