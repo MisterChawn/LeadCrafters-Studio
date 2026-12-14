@@ -5,7 +5,7 @@ const R = { ease: 1 };
 export const KEYS = [
   // 1 hook: the question on the tent beside the customer's phone; a slow macro glide
   [0.0, 'hook', 1.38, -.04, .5, 34],
-  [3.3, 'hook', 1.26, -.24, .6, 34, null, R],
+  [3.3, 'hook', 1.32, -.1, .6, 34, null, R],
   // 2 rise over the form to read it; the Send press
   [3.8, 'cust', 1.08, .05, 1.0, 34],
   [4.6, 'cust', 1.05, .02, 1.05, 34, null, R],

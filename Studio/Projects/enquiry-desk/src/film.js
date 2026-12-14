@@ -183,15 +183,10 @@ export function build(ctx) {
   mk('cust', drawCust, { mode: 'form', typed: 0 }, PH); mk('owner', drawOwner, {}, PH);
   mk('crm', drawCrm, {}); mk('ai', drawAi, { offer: 0, dots: -1 }); mk('diary', drawDiary, {});
 
-  // name plates printed on the mat beside each stop (wide shots only)
+  // (name plates removed in v06: at render size they read as see-through grey bars)
   const plates = [];
   const plate = (s, p, yaw) => { const [c, x] = K.canvas(320, 40, 2); K.txt(x, s, 2, 20, { size: 22, wt: 600, col: C.mute, ls: 4 });
     const m = new THREE.Mesh(new THREE.PlaneGeometry(.32, .04), new THREE.MeshStandardMaterial({ map: world.tex(c), transparent: true, roughness: .9 })); m.rotation.set(-Math.PI / 2, 0, yaw); m.position.copy(p); m.position.y = .0004; scene.add(m); plates.push(m); };
-  plate('CUSTOMER', at('cust', 0, 530, 0), -CARDS.cust.yaw);
-  plate('CRM', at('crm', 0, 290, 0), -CARDS.crm.yaw);
-  plate('AI ASSISTANT', at('ai', 0, 470, 0), -CARDS.ai.yaw);
-  plate('DIARY', at('diary', 0, 350, 0), -CARDS.diary.yaw);
-  plate('YOU, ON A JOB', at('owner', 0, 530, 0), -CARDS.owner.yaw);
 
   // the hook: a paper tent card standing beside the customer's phone
   const tent = new THREE.Group(); scene.add(tent);
@@ -301,6 +296,8 @@ export function build(ctx) {
     ...steps.map((s, i) => ['step' + i, s.s, s.t0 + .2, s.t1, pillBox(s.m)]),
   );
 
+  ctx.avoid = [tentBox(.02, .98)];   // things the honesty label must not sit on, whenever they are in frame (the phones are added in main.js)
+
   // ── sound events (foley reads these) ──
   ev.push({ t: T.buzz, type: 'buzz' },
     ...[...Array(COPY.message.length)].map((_, i) => ({ t: T.typing[0] + i * (T.typing[1] - T.typing[0]) / COPY.message.length, type: 'key', k: i })),
@@ -329,7 +326,7 @@ export function build(ctx) {
     // the customer's phone: form (typing) → press → sent → the business's offer arrives → reply → booked
     const typed = Math.floor(seg(t, ...T.typing) * COPY.message.length + 1e-6);
     re('cust', drawCust, t < T.sent ? { mode: 'form', typed, caret: typed < COPY.message.length && Math.floor(t * 4) % 2 === 0 && t > .5, press: t > T.send - .05 && t < T.send + .15 ? 1 : 0 }
-      : t < T.envTap ? { mode: 'sent', txt: Math.round((1 - seg(t, T.jobPop - .1, T.jobPop + .15)) * 8) / 8 } : { mode: 'chat', reply: t >= T.envBack[0] - .1 ? 1 : 0, booked: t >= T.click ? 1 : 0 });
+      : t < T.envTap ? { mode: 'sent', txt: Math.round((1 - seg(t, T.jobPop - .5, T.jobPop - .2)) * 8) / 8 } : { mode: 'chat', reply: t >= T.envBack[0] - .1 ? 1 : 0, booked: t >= T.click ? 1 : 0 });
     re('crm', drawCrm, { lead: t >= T.lead ? 1 : 0, status: t < T.lead ? '' : t < T.contacting ? 'new' : t < T.click ? 'ai' : 'booked' });
     re('ai', drawAi, { offer: Math.round(seg(t, ...T.offer) * 40) / 40, dots: t >= T.dots[0] && t < T.reply ? Math.floor((t - T.dots[0]) * 8) : -1, reply: t >= T.reply ? 1 : 0, agreed: t >= T.step3 ? 1 : 0 });
     re('diary', drawDiary, { booked: t >= T.click ? 1 : 0, glow: t > T.hop4[0] && t < T.click ? 1 : 0 });
