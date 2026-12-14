@@ -23,17 +23,17 @@ const cocShader = {
     }`
 };
 const gatherShader = {
-  uniforms: { tIn: { value: null }, res: { value: new THREE.Vector2(1080, 1920) }, maxCoc: { value: 18 } },
+  uniforms: { tIn: { value: null }, res: { value: new THREE.Vector2(1080, 1920) }, maxCoc: { value: 18 }, rot: { value: 0 } },
   vertexShader: VS,
   fragmentShader: `
-    varying vec2 vUv; uniform sampler2D tIn; uniform vec2 res; uniform float maxCoc;
+    varying vec2 vUv; uniform sampler2D tIn; uniform vec2 res; uniform float maxCoc; uniform float rot;
     void main(){
       vec4 c0 = texture2D(tIn, vUv); float a0 = abs(c0.a);
       vec3 acc = c0.rgb / (a0*a0 + 1.); float wsum = 1. / (a0*a0 + 1.);
-      const int N = 64;
+      const int N = TAPS;
       for (int i = 0; i < N; i++) {
         float r = maxCoc * sqrt((float(i) + .5) / float(N));
-        float th = float(i) * 2.39996;
+        float th = float(i) * 2.39996 + rot;
         vec2 off = vec2(cos(th), sin(th)) * r / res;
         vec4 s = texture2D(tIn, vUv + off);
         float sa = abs(s.a);
@@ -45,13 +45,16 @@ const gatherShader = {
     }`
 };
 
+// depth-of-field gather taps per sub-frame (?taps=); the golden-angle spiral is rotated per sub-frame, so taps × sub-frames is the real sample count
+const DOF_TAPS = Math.max(1, +(new URLSearchParams(location.search).get('taps') || 20));
+
 class DofScene {
   constructor(scene, camera, w, h) {
     this.scene = scene; this.camera = camera;
     this.rt = new THREE.WebGLRenderTarget(w, h, { samples: 4, type: THREE.HalfFloatType, depthTexture: new THREE.DepthTexture(w, h, THREE.FloatType) });
     this.rtC = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType });
     this.coc = new FullScreenQuad(new THREE.ShaderMaterial(cocShader));
-    this.gat = new FullScreenQuad(new THREE.ShaderMaterial(gatherShader));
+    this.gat = new FullScreenQuad(new THREE.ShaderMaterial({ ...gatherShader, defines: { TAPS: DOF_TAPS } }));
     this.gat.material.uniforms.res.value.set(w, h);
     this.focus = .3; this.aper = 4; this.maxCoc = 18;
   }
@@ -61,7 +64,7 @@ class DofScene {
     u.tColor.value = this.rt.texture; u.tDepth.value = this.rt.depthTexture; u.focus.value = this.focus; u.aper.value = this.aper; u.maxCoc.value = this.maxCoc;
     u.near.value = this.camera.near; u.far.value = this.camera.far;
     renderer.setRenderTarget(this.rtC); this.coc.render(renderer);
-    const g = this.gat.material.uniforms; g.tIn.value = this.rtC.texture; g.maxCoc.value = this.maxCoc;
+    const g = this.gat.material.uniforms; g.tIn.value = this.rtC.texture; g.maxCoc.value = this.maxCoc; g.rot.value = this.rot || 0;
     renderer.setRenderTarget(target); this.gat.render(renderer);
   }
 }

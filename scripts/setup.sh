@@ -21,8 +21,8 @@ P
   git -C "vendor/$name" -c advice.detachedHead=false checkout --quiet "$commit"
   echo "vendor/$name @ $commit"
 done
-# Lemo Opuscar core deps, installed into its own folder by its own script (local venv + node_modules only)
-if [ ! -d vendor/lemo-opuscar/node_modules ]; then (cd vendor/lemo-opuscar && LEMO_OPUSCAR_HOME="$ROOT/vendor/lemo-opuscar" bash setup.sh deps); fi
+# Lemo Opuscar's node packages (three, playwright), installed into its own folder from its own lockfile
+if [ ! -d vendor/lemo-opuscar/node_modules ]; then (cd vendor/lemo-opuscar && npm ci --no-audit --no-fund); fi
 # FFmpeg (Linux static build, hash-checked). On macOS/Windows a system ffmpeg is used if tools/ffmpeg is empty.
 if [ "$(uname -s)" = "Linux" ] && [ ! -x tools/ffmpeg/ffmpeg ]; then
   url=$(py <<'P'
@@ -33,9 +33,17 @@ import json; print(json.load(open("vendor.lock.json"))["ffmpeg"]["linux64"]["sha
 P
 )
   tmp=$(mktemp -d); curl -fsSL "$url" -o "$tmp/ff.tar.xz"
-  echo "$sum  $tmp/ff.tar.xz" | sha256sum -c - || { echo "FFmpeg hash mismatch — not installing"; exit 1; }
-  tar -xJf "$tmp/ff.tar.xz" -C "$tmp"; mkdir -p tools/ffmpeg
-  cp "$tmp"/ffmpeg-*/bin/ffmpeg "$tmp"/ffmpeg-*/bin/ffprobe tools/ffmpeg/; rm -rf "$tmp"
+  if echo "$sum  $tmp/ff.tar.xz" | sha256sum -c --quiet - 2>/dev/null; then
+    tar -xJf "$tmp/ff.tar.xz" -C "$tmp"; mkdir -p tools/ffmpeg
+    cp "$tmp"/ffmpeg-*/bin/ffmpeg "$tmp"/ffmpeg-*/bin/ffprobe tools/ffmpeg/
+  elif command -v ffmpeg >/dev/null && command -v ffprobe >/dev/null; then
+    # the "latest" build moved on, so its hash no longer matches the pin: never install an unverified binary;
+    # use the system FFmpeg instead (6.1 or newer with libx264 is enough: tested) and say so
+    echo "FFmpeg: pinned build has changed upstream (hash mismatch), not installing it; using system $(ffmpeg -version | head -1 | cut -d' ' -f1-3)"
+  else
+    echo "FFmpeg: pinned build has changed upstream (hash mismatch) and there is no system FFmpeg. Install FFmpeg 6.1+ and re-run."; rm -rf "$tmp"; exit 1
+  fi
+  rm -rf "$tmp"
 fi
 npm ci --no-audit --no-fund
 uv sync --extra dev

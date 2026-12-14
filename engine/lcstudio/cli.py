@@ -73,6 +73,8 @@ def cmd_setup(a):
 def cmd_pilot(a):
     if getattr(a, "lemo", False):
         from . import lemo_pilot
+        if getattr(a, "draft", False):
+            r = lemo_pilot.draft(); print(json.dumps(r, indent=1)); return 0 if r["checks_pass"] else 1
         r = lemo_pilot.build(rerender=a.rerender)
         print(json.dumps({k: r["qa"]["checks"][k]["pass"] for k in r["qa"]["checks"]}, indent=1))
         return 0 if r["qa"]["pass"] else 1
@@ -332,7 +334,7 @@ def build_parser() -> argparse.ArgumentParser:
     s = sub.add_parser("doctor", help="test every integration for real (PASS/BLOCKED/FAILED)"); s.add_argument("--only", nargs="*"); s.set_defaults(fn=cmd_doctor)
     s = sub.add_parser("setup", help="create folders, database, seed ideas, metrics template"); s.set_defaults(fn=cmd_setup)
     s = sub.add_parser("pilot", help="build the pilot reel into For Review"); s.add_argument("--rerender-opuscar", action="store_true")
-    s.add_argument("--lemo", action="store_true", help="the Lemo Opuscar remake (Studio/Projects/enquiry-desk)"); s.add_argument("--rerender", action="store_true", help="with --lemo: render the picture again")
+    s.add_argument("--lemo", action="store_true", help="the Lemo Opuscar remake (Studio/Projects/enquiry-desk)"); s.add_argument("--rerender", action="store_true", help="with --lemo: render the picture again"); s.add_argument("--draft", action="store_true", help="with --lemo: a quick draft of the whole reel (no motion blur) for checking story and timing")
     s.set_defaults(fn=cmd_pilot)
     s = sub.add_parser("scout", help="run today's research now"); s.add_argument("--fixtures"); s.add_argument("--check-sources", action="store_true"); s.set_defaults(fn=cmd_scout)
     s = sub.add_parser("shortlist", help="ideas scoring 75+"); s.add_argument("--all", action="store_true"); s.add_argument("--json", action="store_true"); s.set_defaults(fn=cmd_shortlist)

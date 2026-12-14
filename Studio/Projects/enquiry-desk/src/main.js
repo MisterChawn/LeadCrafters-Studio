@@ -33,18 +33,23 @@ function applyAt(t, jx, jy) {
 }
 const halton = (i, b) => { let f = 1, r = 0; while (i > 0) { f /= b; r += f * (i % b); i = Math.floor(i / b); } return r; };
 let TC = 0;
-post.accum.N = +(Q.get('n') || 20);
+// sub-frames per output frame follow the motion: enough that the blur streak is built from steps of about 1 px,
+// never fewer than NMIN (jitter anti-aliasing and the hopping cast) or more than NMAX (?n= sets the ceiling; ?nmin= the floor)
+const NMAX = Math.max(1, +(Q.get('n') || 16)), NMIN = Math.min(NMAX, +(Q.get('nmin') || 6));
+post.accum.N = NMAX;
 let SH = SHUTTER;
 const q0 = new THREE.Quaternion(), p0 = new THREE.Vector3();
 function shutterAt(t) {
   const h = .02; applyAt(t - h, 0, 0); q0.copy(camera.quaternion); p0.copy(camera.position); const d0 = rig.target(t - h).distanceTo(p0);
   applyAt(t + h, 0, 0); const ang = q0.angleTo(camera.quaternion) + camera.position.distanceTo(p0) / Math.max(.05, d0);
   const pxPerSec = ang / (2 * h) * H / (camera.fov * Math.PI / 180);
-  return Math.max(.02, Math.min(SHUTTER, 8 * FPS / Math.max(1, pxPerSec)));
+  const sh = Math.max(.02, Math.min(SHUTTER, 8 * FPS / Math.max(1, pxPerSec)));
+  return { sh, blurPx: pxPerSec * sh / FPS };
 }
-post.accum.setSub = (i, n) => applyAt(TC + ((i + .5) / n - .5) * SH / FPS, halton(i + 1, 2) - .5, halton(i + 1, 3) - .5);
+post.accum.setSub = (i, n) => (post.dof.rot = halton(i + 1, 5) * 6.2832, applyAt(TC + ((i + .5) / n - .5) * SH / FPS, halton(i + 1, 2) - .5, halton(i + 1, 3) - .5));
 
-window.render = t => { TC = t; SH = shutterAt(t); post.composer.render(); };
+window.SUBS_AT = t => { const s = shutterAt(t); return Math.max(NMIN, Math.min(NMAX, Math.ceil(s.blurPx))); };
+window.render = t => { TC = t; const s = shutterAt(t); SH = s.sh; post.accum.N = Math.max(NMIN, Math.min(NMAX, Math.ceil(s.blurPx))); window.SUBS = post.accum.N; post.composer.render(); };
 // what the viewer is meant to read: the honesty label plus the in-world text listed in ctx.read, projected to screen boxes
 const proj = new THREE.Vector3(), label = document.getElementById('demo');
 window.TEXTS = t => {
