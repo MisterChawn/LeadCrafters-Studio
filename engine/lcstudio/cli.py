@@ -184,7 +184,7 @@ def cmd_inspect(a):
     for k, c in r["checks"].items():
         if a.frames is None and k in ("frame_count", "duration"):
             continue
-        print(f"  {'PASS' if c['pass'] else 'FAIL'}  {k}: {c['detail']}")
+        print(f"  {'PASS' if c['pass'] else 'FAIL'}  {k}: {c.get('detail', {kk: v for kk, v in c.items() if kk != 'pass'})}")
     print(f"evidence: {out}")
     return 0
 

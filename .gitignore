@@ -42,3 +42,8 @@ Studio/Reports/*
 !Studio/Reports/integration/
 Studio/Data/*
 !Studio/Data/.gitkeep
+
+# client-supplied material (logos, app recordings, screenshots, storyboards): never pushed
+Studio/Projects/*/client-assets/
+Studio/Projects/*/*/client/
+# unreleased client/product work: list it in .git/info/exclude (local only) while the repository is public
