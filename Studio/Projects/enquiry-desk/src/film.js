@@ -396,7 +396,7 @@ export function build(ctx) {
       const p = seg(t, T.titleDrop, T.titleLand), d = t - T.titleLand;
       bigTitle.visible = t >= T.titleDrop; bigTitle.position.y = (1 - ei(p)) * .6 + (d > 0 && d < .35 ? .012 * Math.sin(Math.PI * d / .35) * (1 - d / .35) : 0);
       const sq = d > 0 && d < .2 ? 1 - .25 * Math.sin(Math.PI * d / .2) : 1; bigTitle.scale.set(1 / Math.sqrt(sq), sq, 1 / Math.sqrt(sq));
-      tent.scale.setScalar(Math.max(.001, 1 - ss(seg(t, T.titleLand, T.titleLand + .3)))); tent.visible = t < T.titleLand + .3; }
+      tent.scale.setScalar(Math.max(.001, 1 - ss(seg(t, T.titleLand, T.titleLand + .3)))); tent.visible = t < 4.4; }   // the hook card leaves the story once the camera has left it (it used to slide back through wide shots)
     rings.forEach(({ m, r }) => { const d = t - r.t, on = d > 0 && d < 1.1; m.visible = on; if (on) { m.scale.setScalar(.15 + d * .5 * (r.a + .3)); m.material.opacity = r.a * (1 - d / 1.1); } });
   };
 }

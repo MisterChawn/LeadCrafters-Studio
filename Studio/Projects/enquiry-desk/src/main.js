@@ -69,18 +69,18 @@ window.EV = ev;
 // the honesty label stays out of the way: it sits top-left unless that spot covers text the viewer is reading
 // or a phone, in which case it moves to the bottom-left safe spot. Positions are worked out once per 0.1 s, short
 // runs are absorbed, and each move is a brief opacity dip (deterministic per t).
-const LBL = { top: 232, bot: 1560 - 61 }, STEP = .1;
+const LBL = { top: 232, bot: 1560 - 61 }, STEP = .05;
 const LPOS = [], LSW = [], HA = [], HB = [];
 { const lh = label.offsetHeight || 61, lw = label.offsetWidth || 667; LBL.bot = 1560 - lh;
-  const phones = ['cust', 'owner'].map(n => { const d = F.CARDS[n]; return () => [[0, 0], [d.w * 1000, 0], [0, d.h * 1000], [d.w * 1000, d.h * 1000]].map(([u, v]) => F.at(n, u, v, .009)); });
+  const phones = ['cust', 'owner', 'ai', 'crm', 'diary'].map(n => { const d = F.CARDS[n]; return () => [[0, 0], [d.w * 1000, 0], [0, d.h * 1000], [d.w * 1000, d.h * 1000]].map(([u, v]) => F.at(n, u, v, .009)); });
   const box = cs => { let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (const p of cs) { proj.copy(p).project(camera); if (proj.z > 1) return null; const x = (proj.x + 1) / 2 * W, y = (1 - proj.y) / 2 * H; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } return [x0, y0, x1, y1]; };
-  const hit = (y, bs) => bs.reduce((a, b) => { if (!b) return a; const ox = Math.max(0, Math.min(96 + lw, b[2]) - Math.max(96 - 16, b[0])), oy = Math.max(0, Math.min(y + lh + 16, b[3]) - Math.max(y - 16, b[1])); return a + ox * oy; }, 0);
+  const hit = (y, bs) => bs.reduce((a, b) => { if (!b) return a; const ox = Math.max(0, Math.min(96 + lw, b[2]) - Math.max(96 - 16, b[0])), oy = Math.max(0, Math.min(y + lh + 16, b[3]) - Math.max(y - 16, b[1])); return a + ox * oy * (b.w || 3); }, 0);
   for (let i = 0; i * STEP <= window.DUR + 1e-6; i++) { const t = i * STEP; applyAt(t, 0, 0); camera.updateMatrixWorld();
-    const bs = [...phones, ...(ctx.avoid || [])].map(f => box(f()));
+    const bs = [...phones, ...(ctx.avoid || [])].map((f, k) => { const b = box(f()); if (b) b.w = k < 2 ? 6 : 1; return b; });   // the two phones carry the key lines: weight them
     for (const [, , t0, t1, corners] of ctx.read) if (t >= t0 && t < t1) bs.push(box(corners()));
     HA.push(hit(LBL.top, bs)); HB.push(hit(LBL.bot, bs)); }
-  // look 0.3 s either side, so the label has moved before anything arrives under it
-  const win = (A, i) => Math.max(...A.slice(Math.max(0, i - 3), i + 4));
+  // look 0.5 s either side, so the label has moved before anything arrives under it
+  const win = (A, i) => Math.max(...A.slice(Math.max(0, i - 10), i + 11));   // ±0.5 s
   for (let i = 0; i < HA.length; i++) { const a = win(HA, i), b = win(HB, i); LPOS.push(a > 0 && b < a ? 1 : 0); }
   // absorb runs shorter than 0.8 s (keep the label still)
   for (let pass = 0; pass < 2; pass++) { let i = 0; while (i < LPOS.length) { let j = i; while (j < LPOS.length && LPOS[j] === LPOS[i]) j++; if (i > 0 && j < LPOS.length && (j - i) * STEP < .8) for (let k = i; k < j; k++) LPOS[k] = LPOS[i - 1]; i = j; } }
@@ -88,7 +88,7 @@ const LPOS = [], LSW = [], HA = [], HB = [];
   window.LABEL_PLAN = { pos: LPOS.join(''), switches: LSW }; }
 function placeLabel(t) {
   const i = Math.max(0, Math.min(LPOS.length - 1, Math.round(t / STEP))); label.style.top = (LPOS[i] ? LBL.bot : LBL.top) + 'px';
-  const d = LSW.reduce((m, s) => Math.min(m, Math.abs(t - s)), 9); label.style.opacity = Math.min(1, d / .14).toFixed(3);
+  label.style.opacity = 1;   // moves are one-frame cuts: a half-faded label over text reads as a ghost
 }
 applyAt(0, 0, 0); renderer.compile(scene, camera);
 window.READY = true;
