@@ -99,7 +99,7 @@ def run_qa(video: Path, out_dir: Path, *, expect_frames: int, fps: int = 30, hol
     blacks = detect(video, "blackdetect=d=0.1:pix_th=0.04")
     c["blank_frames"] = {"pass": not blacks, "detail": blacks}
     freezes = detect(video, "freezedetect=n=0.0008:d=1.2")
-    unintended = [fz for fz in freezes if not any(a - 0.2 <= fz["freeze_start"] and fz.get("freeze_end", 1e9) <= b + 0.2 for a, b in holds)]
+    unintended = [fz for fz in freezes if not any(a - 0.2 <= fz["freeze_start"] and fz.get("freeze_end", v["video_duration"]) <= b + 0.2 for a, b in holds)]   # a hold that runs to the last frame has no end mark
     c["freezes"] = {"pass": not unintended, "detail": {"all": freezes, "declared_holds": holds, "unintended": unintended}}
     if safe and ui_frames:
         viol = safe_area_violations(video, ui_frames, safe)

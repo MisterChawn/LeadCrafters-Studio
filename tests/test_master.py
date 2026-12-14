@@ -20,3 +20,15 @@ def test_standard_render_is_copied(tmp_path):
     src = tmp_path / "std.mp4"; _clip(src, "yuv420p")
     out, note = standard_picture(src, tmp_path / "master.mp4")
     assert out == src and "copied" in note
+
+
+def test_declared_end_hold_is_accepted(tmp_path):
+    """A still end card that runs to the last frame (freezedetect gives no end mark) passes when it is declared as a hold."""
+    from lcstudio.qa import run_qa
+    v = tmp_path / "end-hold.mp4"
+    subprocess.run([tool("ffmpeg"), "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc2=s=108x192:r=30:d=1",
+                    "-f", "lavfi", "-i", "color=c=white:s=108x192:r=30:d=2", "-filter_complex", "[0][1]concat=n=2:v=1",
+                    "-pix_fmt", "yuv420p", "-c:v", "libx264", str(v)], check=True)
+    bad = run_qa(v, tmp_path / "qa1", expect_frames=90)["checks"]["freezes"]
+    ok = run_qa(v, tmp_path / "qa2", expect_frames=90, holds=[(1.0, 3.0)])["checks"]["freezes"]
+    assert not bad["pass"] and ok["pass"]
